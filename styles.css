@@ -121,8 +121,12 @@ html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="chat-info-drawer"] *:hov
    6. PER-CHAT RULES: HIDE, BLUR, & CUSTOM FLAT COLOR
    ========================================================================== */
 
-/* Hide chat row locally */
-#pane-side [data-wa-priv-chat-hidden="true"] {
+/* Hide chat row locally (Normal mode vs Hidden Filter mode) */
+html:not(.wa-priv-hidden-filter-active) #pane-side [data-wa-priv-chat-hidden="true"] {
+  display: none !important;
+}
+
+html.wa-priv-hidden-filter-active #pane-side [data-wa-priv-chat-key]:not([data-wa-priv-chat-hidden="true"]) {
   display: none !important;
 }
 
@@ -724,235 +728,101 @@ body:not(.dark) #wa-priv-hidden-toggle-btn {
   color: #8696a0;
 }
 
-/* Hidden Chats Drawer overlaid inside #side */
-#side.wa-priv-side-relative {
-  position: relative !important;
-}
-
-#wa-priv-hidden-panel {
-  position: absolute;
-  inset: 0;
-  z-index: 500;
-  background: #111b21;
-  color: #e9edef;
+/* Hidden Filter Mode Compact Banner (above #pane-side, keeps real WA chats clickable!) */
+#wa-priv-hidden-banner {
   display: none;
   flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(0, 168, 132, 0.1);
+  border-bottom: 1px solid rgba(0, 168, 132, 0.28);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  flex-shrink: 0;
 }
 
-#wa-priv-hidden-panel.open {
+#wa-priv-hidden-banner.open {
   display: flex;
 }
 
-body:not(.dark) #wa-priv-hidden-panel {
-  background: #ffffff;
-  color: #111b21;
-}
-
-.wa-priv-panel-header {
+.wa-priv-banner-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px 10px;
-  border-bottom: 1px solid rgba(134, 150, 160, 0.2);
+  gap: 8px;
 }
 
-.wa-priv-panel-title {
-  font-size: 16px;
+.wa-priv-banner-info {
+  font-size: 12px;
+  color: #e9edef;
+  font-weight: 500;
+}
+
+body:not(.dark) .wa-priv-banner-info {
+  color: #111b21;
+}
+
+.wa-priv-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wa-priv-banner-btn {
+  border: 1px solid rgba(0, 168, 132, 0.55);
+  border-radius: 6px;
+  background: transparent;
+  color: #00a884;
+  font-size: 11px;
   font-weight: 600;
+  padding: 3px 8px;
+  cursor: pointer;
 }
 
-.wa-priv-panel-sub {
+.wa-priv-banner-btn:hover {
+  background: #00a884;
+  color: #111b21;
+}
+
+.wa-priv-banner-empty {
+  font-size: 11.5px;
+  color: #8696a0;
+  line-height: 1.4;
+}
+
+.wa-priv-banner-offscreen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
   font-size: 11px;
   color: #8696a0;
-  margin-top: 2px;
 }
 
-.wa-priv-panel-close {
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: #8696a0;
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
+.wa-priv-offscreen-chip {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-}
-
-.wa-priv-panel-close:hover {
-  background: rgba(134, 150, 160, 0.16);
-  color: inherit;
-}
-
-.wa-priv-panel-search-wrap {
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(134, 150, 160, 0.14);
-}
-
-.wa-priv-panel-search {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(134, 150, 160, 0.25);
-  background: #202c33;
-  color: #e9edef;
-  font-size: 13px;
-  outline: none;
-  box-sizing: border-box;
-}
-
-body:not(.dark) .wa-priv-panel-search {
-  background: #f0f2f5;
-  color: #111b21;
-}
-
-.wa-priv-panel-search:focus {
-  border-color: #00a884;
-}
-
-.wa-priv-panel-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.wa-priv-panel-empty {
-  text-align: center;
-  padding: 36px 18px;
-  color: #8696a0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.wa-priv-hidden-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  background: #202c33;
-}
-
-body:not(.dark) .wa-priv-hidden-item {
-  background: #f5f6f6;
-}
-
-.wa-priv-hidden-item-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
-}
-
-.wa-priv-hidden-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #3b4a54;
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.wa-priv-hidden-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.wa-priv-hidden-name {
-  font-size: 13.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wa-priv-hidden-meta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 3px;
-  flex-wrap: wrap;
-}
-
-.wa-priv-pill {
-  font-size: 10px;
-  padding: 1px 6px;
+  gap: 5px;
+  padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(0, 168, 132, 0.18);
-  color: #00a884;
-  font-weight: 600;
+  background: rgba(134, 150, 160, 0.16);
+  color: #e9edef;
+  font-size: 11px;
 }
 
-.wa-priv-hidden-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+body:not(.dark) .wa-priv-offscreen-chip {
+  color: #111b21;
 }
 
-.wa-priv-btn-unhide {
+.wa-priv-offscreen-unhide {
   border: none;
-  border-radius: 6px;
-  background: #00a884;
-  color: #111b21;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 5px 9px;
-  cursor: pointer;
-}
-
-.wa-priv-btn-unhide:hover {
-  background: #06cf9c;
-}
-
-.wa-priv-btn-more {
-  border: 1px solid rgba(134, 150, 160, 0.35);
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font-size: 13px;
-  padding: 4px 7px;
-  cursor: pointer;
-}
-
-.wa-priv-btn-more:hover {
-  border-color: #00a884;
-  color: #00a884;
-}
-
-.wa-priv-panel-footer {
-  padding: 10px 14px;
-  border-top: 1px solid rgba(134, 150, 160, 0.2);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.wa-priv-btn-unhide-all {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid rgba(0, 168, 132, 0.5);
-  border-radius: 8px;
   background: transparent;
   color: #00a884;
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
+  padding: 0;
 }
 
-.wa-priv-btn-unhide-all:hover {
-  background: #00a884;
-  color: #111b21;
+.wa-priv-offscreen-unhide:hover {
+  text-decoration: underline;
 }

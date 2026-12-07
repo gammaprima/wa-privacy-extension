@@ -37,12 +37,11 @@
   let aliasLookup = new Map(); // normalized original name -> { original, alias }
   let rafScheduled = false;
 
-  // Floating menu, Global Settings popover & Hidden Panel state
+  // Floating menu, Global Settings popover & Hidden Filter state
   let activeMenuEl = null;
   let activeMenuChatKey = null;
   let activeSettingsPopoverEl = null;
-  let hiddenPanelOpen = false;
-  let hiddenSearchQuery = "";
+  let hiddenFilterActive = false;
 
   const NAME_SELECTORS = [
     '#pane-side span[title]',
@@ -551,11 +550,27 @@
     }
   }
 
+  function parseTranslateY(el) {
+    const t = el.style.transform;
+    if (!t) return null;
+    const match = t.match(/translateY\(\s*([-\d.]+)px\s*\)/);
+    return match ? parseFloat(match[1]) : null;
+  }
+
+  function setTranslateYOffset(el, offsetPx) {
+    const desired = offsetPx === 0 ? "" : `0px ${offsetPx}px`;
+    if (el.style.translate !== desired) {
+      el.style.translate = desired;
+    }
+  }
+
   /* ========================================================================
      SYNC PER-CHAT RULES TO #pane-side AND #main
      ======================================================================== */
   function syncPerChatRulesInDom() {
     const rows = getChatRows();
+    const rowInfos = [];
+    const mountedHiddenKeys = new Set();
 
     for (const row of rows) {
       const originalName = extractOriginalChatNameFromRow(row);
@@ -578,11 +593,70 @@
       const isBlurred = Boolean(rule && rule.blur);
       const flatColor = rule ? sanitizeColor(rule.flatColor) : "";
 
+      if (isHidden) {
+        mountedHiddenKeys.add(chatKey);
+      }
+
+      if (row.offsetHeight > 0) {
+        row.dataset.waPrivRowHeight = String(row.offsetHeight);
+      }
+
       setAttrIfChanged(row, "data-wa-priv-chat-hidden", isHidden ? "true" : null);
       setAttrIfChanged(row, "data-wa-priv-chat-blur", isBlurred ? "true" : null);
       setAttrIfChanged(row, "data-wa-priv-has-rule", isHidden || isBlurred || flatColor ? "true" : null);
 
       applyFlatColorToContainer(row, flatColor);
+
+      const baseY = parseTranslateY(row);
+      if (baseY !== null) {
+        rowInfos.push({ row, baseY, isHidden });
+      } else {
+        setTranslateYOffset(row, 0);
+      }
+    }
+
+    // Eliminate gaps in WhatsApp Web's virtualized list using CSS `translate`
+    // (composes cleanly on top of React's `style.transform` without fighting React)
+    if (rowInfos.length > 0) {
+      rowInfos.sort((a, b) => a.baseY - b.baseY);
+
+      if (!hiddenFilterActive) {
+        let hiddenOffset = 0;
+        for (let i = 0; i < rowInfos.length; i++) {
+          const item = rowInfos[i];
+          const nextItem = rowInfos[i + 1];
+          const slotHeight = nextItem
+            ? Math.max(0, nextItem.baseY - item.baseY)
+            : Number(item.row.dataset.waPrivRowHeight) || 72;
+
+          if (item.isHidden) {
+            hiddenOffset += slotHeight;
+            setTranslateYOffset(item.row, 0);
+          } else {
+            setTranslateYOffset(item.row, hiddenOffset > 0 ? -hiddenOffset : 0);
+          }
+        }
+      } else {
+        let nextY = 0;
+        for (let i = 0; i < rowInfos.length; i++) {
+          const item = rowInfos[i];
+          const nextItem = rowInfos[i + 1];
+          const slotHeight = nextItem
+            ? Math.max(0, nextItem.baseY - item.baseY)
+            : Number(item.row.dataset.waPrivRowHeight) || 72;
+
+          if (item.isHidden) {
+            setTranslateYOffset(item.row, nextY - item.baseY);
+            nextY += slotHeight;
+          } else {
+            setTranslateYOffset(item.row, 0);
+          }
+        }
+      }
+    }
+
+    if (hiddenFilterActive) {
+      updateHiddenBannerContent(mountedHiddenKeys);
     }
 
     // Apply blur & flat color to active open chat in #main
@@ -1078,7 +1152,7 @@
   }
 
   /* ========================================================================
-     SIDEBAR "HIDDEN CHATS" BUTTON & DRAWER PANEL
+     SIDEBAR "HIDDEN CHATS" FILTER BUTTON & COMPACT BANNER
      ======================================================================== */
   function getHiddenEntries() {
     const rules = getChatRulesMap();
@@ -1087,14 +1161,23 @@
       .sort((a, b) => (a[1].name || a[0]).localeCompare(b[1].name || b[0]));
   }
 
+  function setHiddenFilterActive(nextActive) {
+    hiddenFilterActive = Boolean(nextActive);
+    document.documentElement.classList.toggle("wa-priv-hidden-filter-active", hiddenFilterActive);
+
+    if (hiddenFilterActive) {
+      const paneSideEl = document.getElementById("pane-side");
+      if (paneSideEl) paneSideEl.scrollTop = 0;
+    }
+
+    renderHiddenPanel();
+    scheduleDomSync();
+  }
+
   function ensureSidebarHiddenUI() {
     const sideEl = document.getElementById("side");
     const paneSideEl = document.getElementById("pane-side");
     if (!sideEl || !paneSideEl) return;
-
-    if (!sideEl.classList.contains("wa-priv-side-relative")) {
-      sideEl.classList.add("wa-priv-side-relative");
-    }
 
     // 1. Inject sidebar trigger bar right above #pane-side
     let bar = document.getElementById("wa-priv-sidebar-bar");
@@ -1105,6 +1188,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.id = "wa-priv-hidden-toggle-btn";
+      btn.title = "Filter: Tampilkan chat yang disembunyikan";
 
       const left = document.createElement("span");
       left.className = "wa-priv-hidden-btn-left";
@@ -1120,8 +1204,7 @@
 
       btn.addEventListener("click", () => {
         closeSettingsPopover();
-        hiddenPanelOpen = !hiddenPanelOpen;
-        renderHiddenPanel();
+        setHiddenFilterActive(!hiddenFilterActive);
       });
 
       const settingsBtn = document.createElement("button");
@@ -1140,77 +1223,54 @@
       paneSideEl.parentElement.insertBefore(bar, paneSideEl);
     }
 
-    // 2. Inject Hidden Chats Drawer Panel inside #side
-    let panel = document.getElementById("wa-priv-hidden-panel");
-    if (!panel) {
-      panel = document.createElement("div");
-      panel.id = "wa-priv-hidden-panel";
+    // 2. Inject compact Hidden Filter Banner right between bar and #pane-side
+    let banner = document.getElementById("wa-priv-hidden-banner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "wa-priv-hidden-banner";
 
-      const header = document.createElement("div");
-      header.className = "wa-priv-panel-header";
+      const topRow = document.createElement("div");
+      topRow.className = "wa-priv-banner-top";
 
-      const titleWrap = document.createElement("div");
-      const title = document.createElement("div");
-      title.className = "wa-priv-panel-title";
-      title.id = "wa-priv-panel-title";
-      title.textContent = "Hidden Chats";
+      const info = document.createElement("span");
+      info.id = "wa-priv-banner-info";
+      info.className = "wa-priv-banner-info";
+      info.textContent = "Filter: Hidden Chats";
 
-      const sub = document.createElement("div");
-      sub.className = "wa-priv-panel-sub";
-      sub.textContent = "Unofficial \u00B7 Tersimpan lokal di browser ini saja";
-
-      titleWrap.appendChild(title);
-      titleWrap.appendChild(sub);
-
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.className = "wa-priv-panel-close";
-      closeBtn.title = "Tutup";
-      closeBtn.textContent = "\u2715";
-      closeBtn.addEventListener("click", () => {
-        hiddenPanelOpen = false;
-        renderHiddenPanel();
-      });
-
-      header.appendChild(titleWrap);
-      header.appendChild(closeBtn);
-
-      const searchWrap = document.createElement("div");
-      searchWrap.className = "wa-priv-panel-search-wrap";
-
-      const searchInput = document.createElement("input");
-      searchInput.type = "text";
-      searchInput.className = "wa-priv-panel-search";
-      searchInput.placeholder = "Cari chat / grup yang disembunyikan...";
-      searchInput.addEventListener("input", () => {
-        hiddenSearchQuery = searchInput.value.trim().toLowerCase();
-        renderHiddenPanelListOnly();
-      });
-      searchWrap.appendChild(searchInput);
-
-      const listEl = document.createElement("div");
-      listEl.id = "wa-priv-panel-list";
-      listEl.className = "wa-priv-panel-list";
-
-      const footer = document.createElement("div");
-      footer.id = "wa-priv-panel-footer";
-      footer.className = "wa-priv-panel-footer";
+      const actions = document.createElement("div");
+      actions.className = "wa-priv-banner-actions";
 
       const unhideAllBtn = document.createElement("button");
       unhideAllBtn.type = "button";
-      unhideAllBtn.className = "wa-priv-btn-unhide-all";
-      unhideAllBtn.textContent = "Unhide Semua Chat";
+      unhideAllBtn.id = "wa-priv-banner-unhide-all";
+      unhideAllBtn.className = "wa-priv-banner-btn";
+      unhideAllBtn.textContent = "Unhide Semua";
       unhideAllBtn.addEventListener("click", () => {
         unhideAllChats();
       });
-      footer.appendChild(unhideAllBtn);
 
-      panel.appendChild(header);
-      panel.appendChild(searchWrap);
-      panel.appendChild(listEl);
-      panel.appendChild(footer);
+      const exitBtn = document.createElement("button");
+      exitBtn.type = "button";
+      exitBtn.className = "wa-priv-banner-btn";
+      exitBtn.title = "Kembali ke daftar chat utama";
+      exitBtn.textContent = "\u2715";
+      exitBtn.addEventListener("click", () => {
+        setHiddenFilterActive(false);
+      });
 
-      sideEl.appendChild(panel);
+      actions.appendChild(unhideAllBtn);
+      actions.appendChild(exitBtn);
+
+      topRow.appendChild(info);
+      topRow.appendChild(actions);
+
+      const extraWrap = document.createElement("div");
+      extraWrap.id = "wa-priv-banner-extra";
+
+      banner.appendChild(topRow);
+      banner.appendChild(extraWrap);
+
+      paneSideEl.parentElement.insertBefore(banner, paneSideEl);
     }
 
     updateHiddenCounterBadge();
@@ -1228,7 +1288,7 @@
 
     const toggleBtn = document.getElementById("wa-priv-hidden-toggle-btn");
     if (toggleBtn) {
-      toggleBtn.classList.toggle("active", hiddenPanelOpen);
+      toggleBtn.classList.toggle("active", hiddenFilterActive);
     }
 
     const settingsBtn = document.getElementById("wa-priv-global-settings-btn");
@@ -1236,120 +1296,70 @@
       settingsBtn.classList.toggle("off", !currentSettings.enabled);
     }
 
-    const titleEl = document.getElementById("wa-priv-panel-title");
-    if (titleEl) {
-      titleEl.textContent = `Hidden Chats (${count})`;
+    const infoEl = document.getElementById("wa-priv-banner-info");
+    if (infoEl) {
+      infoEl.textContent = `Filter: Hidden (${count})`;
+    }
+
+    const unhideAllBtn = document.getElementById("wa-priv-banner-unhide-all");
+    if (unhideAllBtn) {
+      unhideAllBtn.style.display = count > 0 ? "inline-block" : "none";
     }
   }
 
-  function renderHiddenPanelListOnly() {
-    const listEl = document.getElementById("wa-priv-panel-list");
-    const footerEl = document.getElementById("wa-priv-panel-footer");
-    if (!listEl) return;
+  function updateHiddenBannerContent(mountedHiddenKeys) {
+    const extraEl = document.getElementById("wa-priv-banner-extra");
+    if (!extraEl) return;
 
     const hiddenEntries = getHiddenEntries();
-    if (footerEl) {
-      footerEl.style.display = hiddenEntries.length > 0 ? "flex" : "none";
-    }
+    const offscreenEntries = hiddenEntries.filter(([key]) => !mountedHiddenKeys.has(key));
 
-    const filtered = hiddenEntries.filter(([key, rule]) => {
-      if (!hiddenSearchQuery) return true;
-      const orig = (rule.name || key).toLowerCase();
-      const disp = getDisplayName(rule.name || key).toLowerCase();
-      return orig.includes(hiddenSearchQuery) || disp.includes(hiddenSearchQuery);
-    });
+    // Avoid rebuilding DOM if nothing changed
+    const signature = `${hiddenEntries.length}|${offscreenEntries.map(([k]) => k).join(",")}`;
+    if (extraEl.dataset.waPrivSig === signature) return;
+    extraEl.dataset.waPrivSig = signature;
 
-    listEl.textContent = "";
+    extraEl.textContent = "";
 
-    if (filtered.length === 0) {
+    if (hiddenEntries.length === 0) {
       const empty = document.createElement("div");
-      empty.className = "wa-priv-panel-empty";
+      empty.className = "wa-priv-banner-empty";
       empty.textContent =
-        hiddenEntries.length === 0
-          ? "Belum ada chat/grup yang disembunyikan.\nKlik kanan foto profil atau klik ikon \u22EE di daftar chat untuk menyembunyikan chat secara lokal."
-          : "Tidak ada chat tersembunyi yang cocok dengan pencarian.";
-      listEl.appendChild(empty);
+        "Belum ada chat tersembunyi. Klik kanan foto profil atau klik ikon \u22EE pada chat untuk menyembunyikan.";
+      extraEl.appendChild(empty);
       return;
     }
 
-    for (const [chatKey, rule] of filtered) {
-      const originalName = rule.name || chatKey;
-      const displayName = getDisplayName(originalName);
-      const flatColor = sanitizeColor(rule.flatColor);
+    if (offscreenEntries.length > 0) {
+      const wrap = document.createElement("div");
+      wrap.className = "wa-priv-banner-offscreen";
 
-      const item = document.createElement("div");
-      item.className = "wa-priv-hidden-item";
+      const label = document.createElement("span");
+      label.textContent = "Chat tersembunyi lainnya (scroll bawah / cari):";
+      wrap.appendChild(label);
 
-      const left = document.createElement("div");
-      left.className = "wa-priv-hidden-item-left";
+      for (const [chatKey, rule] of offscreenEntries) {
+        const originalName = rule.name || chatKey;
+        const chip = document.createElement("span");
+        chip.className = "wa-priv-offscreen-chip";
 
-      const avatar = document.createElement("div");
-      avatar.className = "wa-priv-hidden-avatar";
-      if (flatColor) {
-        avatar.style.backgroundColor = flatColor;
-      } else {
-        avatar.textContent = (displayName[0] || "?").toUpperCase();
+        const nameText = document.createElement("span");
+        nameText.textContent = getDisplayName(originalName);
+
+        const unhideBtn = document.createElement("button");
+        unhideBtn.type = "button";
+        unhideBtn.className = "wa-priv-offscreen-unhide";
+        unhideBtn.textContent = "Unhide";
+        unhideBtn.addEventListener("click", () => {
+          updateChatRule(chatKey, originalName, { hidden: false });
+        });
+
+        chip.appendChild(nameText);
+        chip.appendChild(unhideBtn);
+        wrap.appendChild(chip);
       }
 
-      const info = document.createElement("div");
-      info.className = "wa-priv-hidden-info";
-
-      const nameEl = document.createElement("div");
-      nameEl.className = "wa-priv-hidden-name";
-      nameEl.textContent = displayName;
-      nameEl.title = originalName;
-      info.appendChild(nameEl);
-
-      if (rule.blur || flatColor || displayName !== originalName) {
-        const meta = document.createElement("div");
-        meta.className = "wa-priv-hidden-meta";
-
-        if (rule.blur) {
-          const pill = document.createElement("span");
-          pill.className = "wa-priv-pill";
-          pill.textContent = "Blur";
-          meta.appendChild(pill);
-        }
-        if (flatColor) {
-          const pill = document.createElement("span");
-          pill.className = "wa-priv-pill";
-          pill.textContent = "Flat Color";
-          meta.appendChild(pill);
-        }
-        info.appendChild(meta);
-      }
-
-      left.appendChild(avatar);
-      left.appendChild(info);
-
-      const actions = document.createElement("div");
-      actions.className = "wa-priv-hidden-actions";
-
-      const unhideBtn = document.createElement("button");
-      unhideBtn.type = "button";
-      unhideBtn.className = "wa-priv-btn-unhide";
-      unhideBtn.textContent = "Unhide";
-      unhideBtn.addEventListener("click", () => {
-        updateChatRule(chatKey, originalName, { hidden: false });
-      });
-
-      const moreBtn = document.createElement("button");
-      moreBtn.type = "button";
-      moreBtn.className = "wa-priv-btn-more";
-      moreBtn.title = "Atur Hide / Blur / Flat Color";
-      moreBtn.textContent = "\u22EE";
-      moreBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const rect = moreBtn.getBoundingClientRect();
-        openContextMenu(chatKey, originalName, rect.right, rect.bottom + 4);
-      });
-
-      actions.appendChild(unhideBtn);
-      actions.appendChild(moreBtn);
-
-      item.appendChild(left);
-      item.appendChild(actions);
-      listEl.appendChild(item);
+      extraEl.appendChild(wrap);
     }
   }
 
@@ -1357,12 +1367,9 @@
     ensureSidebarHiddenUI();
     updateHiddenCounterBadge();
 
-    const panel = document.getElementById("wa-priv-hidden-panel");
-    if (!panel) return;
-
-    panel.classList.toggle("open", hiddenPanelOpen);
-    if (hiddenPanelOpen) {
-      renderHiddenPanelListOnly();
+    const banner = document.getElementById("wa-priv-hidden-banner");
+    if (banner) {
+      banner.classList.toggle("open", hiddenFilterActive);
     }
   }
 
@@ -1427,9 +1434,8 @@
         closeSettingsPopover();
         return;
       }
-      if (hiddenPanelOpen) {
-        hiddenPanelOpen = false;
-        renderHiddenPanel();
+      if (hiddenFilterActive) {
+        setHiddenFilterActive(false);
         return;
       }
     }
@@ -1464,7 +1470,7 @@
     applyBlurClasses(currentSettings);
     syncSettingsPopoverInputs();
     scheduleDomSync();
-    if (hiddenPanelOpen) {
+    if (hiddenFilterActive) {
       renderHiddenPanel();
     } else {
       updateHiddenCounterBadge();
