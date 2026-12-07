@@ -86,19 +86,19 @@ html.wa-priv-enabled.wa-priv-blur-media [data-animate-media-viewer="true"] video
 /* Hover pada baris chat di sidebar membuka blur pesan, nama, dan avatar di baris itu */
 html.wa-priv-enabled.wa-priv-hover-unblur #pane-side [role="listitem"]:hover *,
 html.wa-priv-enabled.wa-priv-hover-unblur #pane-side [role="row"]:hover * {
-  filter: blur(0) !important;
+  filter: none !important;
 }
 
 /* Hover pada header chat aktif membuka blur nama & foto kontak */
 html.wa-priv-enabled.wa-priv-hover-unblur #main header:hover * {
-  filter: blur(0) !important;
+  filter: none !important;
 }
 
 /* Hover pada bubble pesan membuka blur teks & media di bubble tersebut */
 html.wa-priv-enabled.wa-priv-hover-unblur #main .message-in:hover *,
 html.wa-priv-enabled.wa-priv-hover-unblur #main .message-out:hover *,
 html.wa-priv-enabled.wa-priv-hover-unblur #main [data-testid="msg-container"]:hover * {
-  filter: blur(0) !important;
+  filter: none !important;
 }
 
 /* Hover pada media langsung / media viewer */
@@ -109,12 +109,12 @@ html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="media-viewer"] img:hover
 html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="media-viewer"] video:hover,
 html.wa-priv-enabled.wa-priv-hover-unblur [data-animate-media-viewer="true"] img:hover,
 html.wa-priv-enabled.wa-priv-hover-unblur [data-animate-media-viewer="true"] video:hover {
-  filter: blur(0) !important;
+  filter: none !important;
 }
 
 /* Hover pada info drawer kanan */
 html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="chat-info-drawer"] *:hover {
-  filter: blur(0) !important;
+  filter: none !important;
 }
 
 /* ==========================================================================
@@ -140,7 +140,7 @@ html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="chat-info-drawer"] *:hov
 }
 
 html.wa-priv-hover-unblur #pane-side [data-wa-priv-chat-blur="true"]:hover * {
-  filter: blur(0) !important;
+  filter: none !important;
 }
 
 /* Per-chat blur inside active chat (#main) */
@@ -178,7 +178,7 @@ html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] .message-out:ho
 html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] [data-testid="msg-container"]:hover *,
 html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] img:hover,
 html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] video:hover {
-  filter: blur(0) !important;
+  filter: none !important;
 }
 
 /* Custom Flat Color overlay on profile photo / avatar */
