@@ -1,0 +1,958 @@
+/* ==========================================================================
+   WA Privacy Shield - Pure CSS Blur Rules
+   Zero external requests. All rules scoped by classes on <html>.
+   ========================================================================== */
+
+:root {
+  --wa-priv-blur: 8px;
+  --wa-priv-media-blur: 14px;
+  --wa-priv-transition: filter 0.16s ease;
+}
+
+/* --------------------------------------------------------------------------
+   1A. BLUR PREVIEW CHAT (Daftar chat di sidebar)
+   -------------------------------------------------------------------------- */
+html.wa-priv-enabled.wa-priv-blur-previews #pane-side [data-wa-priv-part="preview"],
+html.wa-priv-enabled.wa-priv-blur-previews #pane-side [data-testid="last-msg-status"],
+html.wa-priv-enabled.wa-priv-blur-previews #pane-side [data-testid="cell-frame-secondary"] {
+  filter: blur(var(--wa-priv-blur));
+  transition: var(--wa-priv-transition);
+}
+
+/* --------------------------------------------------------------------------
+   1B. BLUR ISI PESAN (Ruang chat aktif di #main)
+   -------------------------------------------------------------------------- */
+html.wa-priv-enabled.wa-priv-blur-messages #main .message-in .selectable-text,
+html.wa-priv-enabled.wa-priv-blur-messages #main .message-out .selectable-text,
+html.wa-priv-enabled.wa-priv-blur-messages #main [data-testid="msg-container"] .selectable-text,
+html.wa-priv-enabled.wa-priv-blur-messages #main [data-pre-plain-text],
+html.wa-priv-enabled.wa-priv-blur-messages #main [data-testid="quoted-message"],
+html.wa-priv-enabled.wa-priv-blur-messages #main [data-testid="audio-play"],
+html.wa-priv-enabled.wa-priv-blur-messages #main [data-testid="document-thumb"] {
+  filter: blur(var(--wa-priv-blur));
+  transition: var(--wa-priv-transition);
+}
+
+/* --------------------------------------------------------------------------
+   2. BLUR NAMA KONTAK & GRUP (Daftar chat, header chat aktif, drawer info)
+   -------------------------------------------------------------------------- */
+html.wa-priv-enabled.wa-priv-blur-names #pane-side [data-wa-priv-part="name"],
+html.wa-priv-enabled.wa-priv-blur-names #pane-side [data-testid="cell-frame-title"],
+html.wa-priv-enabled.wa-priv-blur-names #main header span[dir="auto"],
+html.wa-priv-enabled.wa-priv-blur-names #main header [data-testid="conversation-info-header-chat-title"],
+html.wa-priv-enabled.wa-priv-blur-names #main [data-testid="author"],
+html.wa-priv-enabled.wa-priv-blur-names [data-testid="chat-info-drawer"] h2,
+html.wa-priv-enabled.wa-priv-blur-names [data-testid="chat-info-drawer"] span[dir="auto"] {
+  filter: blur(var(--wa-priv-blur));
+  transition: var(--wa-priv-transition);
+}
+
+/* --------------------------------------------------------------------------
+   3. BLUR FOTO PROFIL / AVATAR
+   -------------------------------------------------------------------------- */
+html.wa-priv-enabled.wa-priv-blur-avatars #pane-side img,
+html.wa-priv-enabled.wa-priv-blur-avatars #pane-side [data-testid="default-user"],
+html.wa-priv-enabled.wa-priv-blur-avatars #pane-side [data-testid="default-group"],
+html.wa-priv-enabled.wa-priv-blur-avatars #main header img,
+html.wa-priv-enabled.wa-priv-blur-avatars #main header [data-testid="default-user"],
+html.wa-priv-enabled.wa-priv-blur-avatars #main header [data-testid="default-group"],
+html.wa-priv-enabled.wa-priv-blur-avatars [data-testid="chat-info-drawer"] img {
+  filter: blur(var(--wa-priv-blur));
+  transition: var(--wa-priv-transition);
+}
+
+/* --------------------------------------------------------------------------
+   4. BLUR MEDIA (Foto, video, stiker, GIF, thumbnail & media viewer)
+   -------------------------------------------------------------------------- */
+html.wa-priv-enabled.wa-priv-blur-media #main img[src^="blob:"],
+html.wa-priv-enabled.wa-priv-blur-media #main img[src^="data:"],
+html.wa-priv-enabled.wa-priv-blur-media #main video,
+html.wa-priv-enabled.wa-priv-blur-media #main canvas,
+html.wa-priv-enabled.wa-priv-blur-media #main [data-testid="image-thumb"],
+html.wa-priv-enabled.wa-priv-blur-media #main [data-testid="media-url-provider"],
+html.wa-priv-enabled.wa-priv-blur-media #main [data-testid="sticker"],
+html.wa-priv-enabled.wa-priv-blur-media #main [data-testid="animated-sticker"],
+html.wa-priv-enabled.wa-priv-blur-media [data-testid="media-viewer"] img,
+html.wa-priv-enabled.wa-priv-blur-media [data-testid="media-viewer"] video,
+html.wa-priv-enabled.wa-priv-blur-media [data-animate-media-viewer="true"] img,
+html.wa-priv-enabled.wa-priv-blur-media [data-animate-media-viewer="true"] video {
+  filter: blur(var(--wa-priv-media-blur));
+  transition: var(--wa-priv-transition);
+}
+
+/* --------------------------------------------------------------------------
+   5. HOVER TO UNBLUR
+   -------------------------------------------------------------------------- */
+/* Hover pada baris chat di sidebar membuka blur pesan, nama, dan avatar di baris itu */
+html.wa-priv-enabled.wa-priv-hover-unblur #pane-side [role="listitem"]:hover *,
+html.wa-priv-enabled.wa-priv-hover-unblur #pane-side [role="row"]:hover * {
+  filter: blur(0) !important;
+}
+
+/* Hover pada header chat aktif membuka blur nama & foto kontak */
+html.wa-priv-enabled.wa-priv-hover-unblur #main header:hover * {
+  filter: blur(0) !important;
+}
+
+/* Hover pada bubble pesan membuka blur teks & media di bubble tersebut */
+html.wa-priv-enabled.wa-priv-hover-unblur #main .message-in:hover *,
+html.wa-priv-enabled.wa-priv-hover-unblur #main .message-out:hover *,
+html.wa-priv-enabled.wa-priv-hover-unblur #main [data-testid="msg-container"]:hover * {
+  filter: blur(0) !important;
+}
+
+/* Hover pada media langsung / media viewer */
+html.wa-priv-enabled.wa-priv-hover-unblur #main img:hover,
+html.wa-priv-enabled.wa-priv-hover-unblur #main video:hover,
+html.wa-priv-enabled.wa-priv-hover-unblur #main canvas:hover,
+html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="media-viewer"] img:hover,
+html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="media-viewer"] video:hover,
+html.wa-priv-enabled.wa-priv-hover-unblur [data-animate-media-viewer="true"] img:hover,
+html.wa-priv-enabled.wa-priv-hover-unblur [data-animate-media-viewer="true"] video:hover {
+  filter: blur(0) !important;
+}
+
+/* Hover pada info drawer kanan */
+html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="chat-info-drawer"] *:hover {
+  filter: blur(0) !important;
+}
+
+/* ==========================================================================
+   6. PER-CHAT RULES: HIDE, BLUR, & CUSTOM FLAT COLOR
+   ========================================================================== */
+
+/* Hide chat row locally */
+#pane-side [data-wa-priv-chat-hidden="true"] {
+  display: none !important;
+}
+
+/* Per-chat blur in chat list (works independently of global blur toggle) */
+#pane-side [data-wa-priv-chat-blur="true"] [data-wa-priv-part="name"],
+#pane-side [data-wa-priv-chat-blur="true"] [data-wa-priv-part="preview"],
+#pane-side [data-wa-priv-chat-blur="true"] [data-testid="cell-frame-title"],
+#pane-side [data-wa-priv-chat-blur="true"] [data-testid="cell-frame-secondary"],
+#pane-side [data-wa-priv-chat-blur="true"] [data-testid="last-msg-status"],
+#pane-side [data-wa-priv-chat-blur="true"] img,
+#pane-side [data-wa-priv-chat-blur="true"] [data-testid="default-user"],
+#pane-side [data-wa-priv-chat-blur="true"] [data-testid="default-group"] {
+  filter: blur(var(--wa-priv-blur));
+  transition: var(--wa-priv-transition);
+}
+
+html.wa-priv-hover-unblur #pane-side [data-wa-priv-chat-blur="true"]:hover * {
+  filter: blur(0) !important;
+}
+
+/* Per-chat blur inside active chat (#main) */
+#main[data-wa-priv-active-blur="true"] .message-in .selectable-text,
+#main[data-wa-priv-active-blur="true"] .message-out .selectable-text,
+#main[data-wa-priv-active-blur="true"] [data-testid="msg-container"] .selectable-text,
+#main[data-wa-priv-active-blur="true"] [data-pre-plain-text],
+#main[data-wa-priv-active-blur="true"] [data-testid="quoted-message"],
+#main[data-wa-priv-active-blur="true"] [data-testid="audio-play"],
+#main[data-wa-priv-active-blur="true"] [data-testid="document-thumb"],
+#main[data-wa-priv-active-blur="true"] header span[dir="auto"],
+#main[data-wa-priv-active-blur="true"] header [data-testid="conversation-info-header-chat-title"],
+#main[data-wa-priv-active-blur="true"] header img,
+#main[data-wa-priv-active-blur="true"] header [data-testid="default-user"],
+#main[data-wa-priv-active-blur="true"] header [data-testid="default-group"],
+#main[data-wa-priv-active-blur="true"] [data-testid="author"] {
+  filter: blur(var(--wa-priv-blur));
+  transition: var(--wa-priv-transition);
+}
+
+#main[data-wa-priv-active-blur="true"] img[src^="blob:"],
+#main[data-wa-priv-active-blur="true"] img[src^="data:"],
+#main[data-wa-priv-active-blur="true"] video,
+#main[data-wa-priv-active-blur="true"] canvas,
+#main[data-wa-priv-active-blur="true"] [data-testid="image-thumb"],
+#main[data-wa-priv-active-blur="true"] [data-testid="sticker"],
+#main[data-wa-priv-active-blur="true"] [data-testid="animated-sticker"] {
+  filter: blur(var(--wa-priv-media-blur));
+  transition: var(--wa-priv-transition);
+}
+
+html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] header:hover *,
+html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] .message-in:hover *,
+html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] .message-out:hover *,
+html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] [data-testid="msg-container"]:hover *,
+html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] img:hover,
+html.wa-priv-hover-unblur #main[data-wa-priv-active-blur="true"] video:hover {
+  filter: blur(0) !important;
+}
+
+/* Custom Flat Color overlay on profile photo / avatar */
+[data-wa-priv-flat-color="true"] {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+}
+
+[data-wa-priv-flat-color="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: var(--wa-priv-flat-color, #00a884);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   7. PER-CHAT 3-DOTS ACTION BUTTON
+   ========================================================================== */
+.wa-priv-row-anchor {
+  position: relative;
+}
+
+.wa-priv-row-menu-btn {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 20;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(17, 27, 33, 0.72);
+  color: #e9edef;
+  font-size: 15px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+  padding: 0;
+}
+
+body:not(.dark) .wa-priv-row-menu-btn {
+  background: rgba(255, 255, 255, 0.9);
+  color: #3b4a54;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+[data-wa-priv-chat-key]:hover .wa-priv-row-menu-btn,
+[data-wa-priv-has-rule="true"] .wa-priv-row-menu-btn,
+.wa-priv-row-menu-btn:focus-visible {
+  opacity: 1;
+}
+
+.wa-priv-row-menu-btn:hover {
+  background: #00a884 !important;
+  color: #111b21 !important;
+  transform: scale(1.06);
+}
+
+/* ==========================================================================
+   8. FLOATING CONTEXT MENU (Hide | Blur | Custom Color Flat)
+   ========================================================================== */
+#wa-priv-context-menu {
+  position: fixed;
+  z-index: 999999;
+  width: 248px;
+  background: #233138;
+  color: #e9edef;
+  border: 1px solid #313d45;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  padding: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  user-select: none;
+}
+
+body:not(.dark) #wa-priv-context-menu {
+  background: #ffffff;
+  color: #111b21;
+  border-color: #d1d7db;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.wa-priv-menu-header {
+  padding: 4px 6px 8px;
+  border-bottom: 1px solid rgba(134, 150, 160, 0.22);
+  margin-bottom: 6px;
+}
+
+.wa-priv-menu-title {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-priv-menu-subtitle {
+  font-size: 11px;
+  color: #8696a0;
+  margin-top: 2px;
+}
+
+.wa-priv-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.wa-priv-menu-item:hover {
+  background: rgba(0, 168, 132, 0.14);
+}
+
+.wa-priv-menu-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wa-priv-menu-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(134, 150, 160, 0.2);
+  color: #8696a0;
+}
+
+.wa-priv-menu-badge.active {
+  background: #00a884;
+  color: #111b21;
+}
+
+.wa-priv-menu-section {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(134, 150, 160, 0.22);
+}
+
+.wa-priv-menu-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8696a0;
+  padding: 0 6px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wa-priv-color-swatches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 6px 8px;
+}
+
+.wa-priv-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.wa-priv-swatch:hover {
+  transform: scale(1.12);
+}
+
+.wa-priv-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #00a884;
+}
+
+body:not(.dark) .wa-priv-swatch.active {
+  border-color: #111b21;
+}
+
+.wa-priv-color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 4px;
+}
+
+.wa-priv-color-picker-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(134, 150, 160, 0.35);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.wa-priv-color-picker-label input[type="color"] {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.wa-priv-btn-clear-color {
+  border: 1px solid rgba(241, 92, 109, 0.5);
+  background: transparent;
+  color: #f15c6d;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.wa-priv-btn-clear-color:hover {
+  background: #f15c6d;
+  color: #111b21;
+}
+
+.wa-priv-rename-form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px 4px;
+}
+
+.wa-priv-rename-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(134, 150, 160, 0.35);
+  background: #111b21;
+  color: #e9edef;
+  font-size: 12px;
+  outline: none;
+}
+
+body:not(.dark) .wa-priv-rename-input {
+  background: #f0f2f5;
+  color: #111b21;
+  border-color: #d1d7db;
+}
+
+.wa-priv-rename-input:focus {
+  border-color: #00a884;
+}
+
+.wa-priv-btn-save-alias {
+  border: none;
+  border-radius: 6px;
+  background: #00a884;
+  color: #111b21;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wa-priv-btn-save-alias:hover {
+  background: #06cf9c;
+}
+
+.wa-priv-menu-reset {
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid rgba(241, 92, 109, 0.45);
+  border-radius: 7px;
+  background: transparent;
+  color: #f15c6d;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wa-priv-menu-reset:hover {
+  background: #f15c6d;
+  color: #111b21;
+}
+
+/* ==========================================================================
+   9. SIDEBAR HIDDEN CHATS BUTTON & DRAWER PANEL
+   ========================================================================== */
+#wa-priv-sidebar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(134, 150, 160, 0.16);
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  flex-shrink: 0;
+}
+
+#wa-priv-hidden-toggle-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgba(134, 150, 160, 0.22);
+  border-radius: 8px;
+  background: rgba(134, 150, 160, 0.08);
+  color: #aebac1;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+#wa-priv-global-settings-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(134, 150, 160, 0.22);
+  border-radius: 8px;
+  background: rgba(134, 150, 160, 0.08);
+  color: #aebac1;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+body:not(.dark) #wa-priv-global-settings-btn {
+  color: #3b4a54;
+  background: #f0f2f5;
+  border-color: #d1d7db;
+}
+
+#wa-priv-global-settings-btn:hover,
+#wa-priv-global-settings-btn.active {
+  background: rgba(0, 168, 132, 0.15);
+  border-color: #00a884;
+  color: #00a884;
+}
+
+#wa-priv-global-settings-btn.off {
+  opacity: 0.65;
+}
+
+/* Global Settings Popover */
+#wa-priv-settings-popover {
+  position: fixed;
+  z-index: 999999;
+  width: 264px;
+  background: #233138;
+  color: #e9edef;
+  border: 1px solid #313d45;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  padding: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  user-select: none;
+}
+
+body:not(.dark) #wa-priv-settings-popover {
+  background: #ffffff;
+  color: #111b21;
+  border-color: #d1d7db;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.wa-priv-pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid rgba(134, 150, 160, 0.22);
+  margin-bottom: 6px;
+}
+
+.wa-priv-pop-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wa-priv-pop-sub {
+  font-size: 11px;
+  color: #8696a0;
+}
+
+.wa-priv-pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+.wa-priv-pop-row:hover {
+  background: rgba(0, 168, 132, 0.1);
+}
+
+.wa-priv-pop-switch {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.wa-priv-pop-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.wa-priv-pop-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: #3b4a54;
+  transition: background-color 0.16s ease;
+}
+
+body:not(.dark) .wa-priv-pop-slider {
+  background: #bcc5cc;
+}
+
+.wa-priv-pop-slider::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.16s ease;
+}
+
+.wa-priv-pop-switch input:checked + .wa-priv-pop-slider {
+  background: #00a884;
+}
+
+.wa-priv-pop-switch input:checked + .wa-priv-pop-slider::before {
+  transform: translateX(16px);
+}
+
+.wa-priv-pop-range {
+  margin-top: 6px;
+  padding: 8px 4px 2px;
+  border-top: 1px solid rgba(134, 150, 160, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wa-priv-pop-range-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #8696a0;
+}
+
+.wa-priv-pop-range input[type="range"] {
+  width: 100%;
+  accent-color: #00a884;
+  cursor: pointer;
+}
+
+.wa-priv-pop-footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(134, 150, 160, 0.16);
+  font-size: 10.5px;
+  color: #8696a0;
+  text-align: center;
+}
+
+body:not(.dark) #wa-priv-hidden-toggle-btn {
+  color: #3b4a54;
+  background: #f0f2f5;
+  border-color: #d1d7db;
+}
+
+#wa-priv-hidden-toggle-btn:hover,
+#wa-priv-hidden-toggle-btn.active {
+  background: rgba(0, 168, 132, 0.15);
+  border-color: #00a884;
+  color: #00a884;
+}
+
+.wa-priv-hidden-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wa-priv-hidden-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #00a884;
+  color: #111b21;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wa-priv-hidden-count.zero {
+  background: rgba(134, 150, 160, 0.25);
+  color: #8696a0;
+}
+
+/* Hidden Chats Drawer overlaid inside #side */
+#side.wa-priv-side-relative {
+  position: relative !important;
+}
+
+#wa-priv-hidden-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  background: #111b21;
+  color: #e9edef;
+  display: none;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#wa-priv-hidden-panel.open {
+  display: flex;
+}
+
+body:not(.dark) #wa-priv-hidden-panel {
+  background: #ffffff;
+  color: #111b21;
+}
+
+.wa-priv-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(134, 150, 160, 0.2);
+}
+
+.wa-priv-panel-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.wa-priv-panel-sub {
+  font-size: 11px;
+  color: #8696a0;
+  margin-top: 2px;
+}
+
+.wa-priv-panel-close {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #8696a0;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wa-priv-panel-close:hover {
+  background: rgba(134, 150, 160, 0.16);
+  color: inherit;
+}
+
+.wa-priv-panel-search-wrap {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(134, 150, 160, 0.14);
+}
+
+.wa-priv-panel-search {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(134, 150, 160, 0.25);
+  background: #202c33;
+  color: #e9edef;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+body:not(.dark) .wa-priv-panel-search {
+  background: #f0f2f5;
+  color: #111b21;
+}
+
+.wa-priv-panel-search:focus {
+  border-color: #00a884;
+}
+
+.wa-priv-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wa-priv-panel-empty {
+  text-align: center;
+  padding: 36px 18px;
+  color: #8696a0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.wa-priv-hidden-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #202c33;
+}
+
+body:not(.dark) .wa-priv-hidden-item {
+  background: #f5f6f6;
+}
+
+.wa-priv-hidden-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.wa-priv-hidden-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #3b4a54;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wa-priv-hidden-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.wa-priv-hidden-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-priv-hidden-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+.wa-priv-pill {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 168, 132, 0.18);
+  color: #00a884;
+  font-weight: 600;
+}
+
+.wa-priv-hidden-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wa-priv-btn-unhide {
+  border: none;
+  border-radius: 6px;
+  background: #00a884;
+  color: #111b21;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.wa-priv-btn-unhide:hover {
+  background: #06cf9c;
+}
+
+.wa-priv-btn-more {
+  border: 1px solid rgba(134, 150, 160, 0.35);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  padding: 4px 7px;
+  cursor: pointer;
+}
+
+.wa-priv-btn-more:hover {
+  border-color: #00a884;
+  color: #00a884;
+}
+
+.wa-priv-panel-footer {
+  padding: 10px 14px;
+  border-top: 1px solid rgba(134, 150, 160, 0.2);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.wa-priv-btn-unhide-all {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid rgba(0, 168, 132, 0.5);
+  border-radius: 8px;
+  background: transparent;
+  color: #00a884;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wa-priv-btn-unhide-all:hover {
+  background: #00a884;
+  color: #111b21;
+}
