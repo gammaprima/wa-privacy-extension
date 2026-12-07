@@ -1,43 +1,53 @@
 # WA Privacy Shield (Local & Auditable)
 
-Chrome Extension (Manifest V3) buatan lokal untuk privasi di **WhatsApp Web** tanpa tracker, tanpa koneksi server eksternal, dan 100% bisa diaudit manual.
+A lightweight, 100% local **Chrome Extension (Manifest V3)** for **WhatsApp Web** privacy — zero trackers, zero external network requests, and fully auditable source code.
 
-## Fitur
+## Features
 
-- **Blur Pesan:** Blur preview pesan di daftar chat dan isi pesan di ruang chat aktif.
-- **Blur Nama Kontak & Grup:** Blur nama di daftar chat, header chat aktif, dan info drawer.
-- **Blur Foto Profil / Avatar:** Blur foto profil kontak & grup.
-- **Blur Media:** Blur foto, video, stiker, GIF, dan media viewer.
-- **Hover to Unblur:** Arahkan kursor ke elemen yang di-blur untuk melihatnya sementara.
-- **Intensitas Blur:** Bisa diatur antara `2px` – `20px`.
-- **Rename Tampilan Kontak / Grup (Visual Only):** Mengganti nama kontak atau grup **hanya di tampilan browser** menggunakan mapping lokal. Tidak mengubah kontak WhatsApp sama sekali.
-- **Custom Action Per Chat / Grup (Klik Kanan Foto Profil atau Ikon `⋮`):**
-  - **Hide Chat:** Sembunyikan chat/grup dari daftar chat secara lokal di browser.
-  - **Blur Chat:** Blur khusus chat/grup tertentu (baik di daftar chat maupun saat chat dibuka), independen dari toggle blur global.
-  - **Custom Color Flat (Color Picker):** Tutupi foto profil/avatar chat dengan warna flat solid pilihanmu (tersedia preset warna + color picker bebas).
-- **Menu Sidebar "Hidden Chats" (Lokal / Unofficial):** Tombol **Hidden Chats** di sidebar WhatsApp Web dengan badge jumlah chat tersembunyi, panel pencarian, tombol **Unhide**, edit blur/warna, dan **Unhide Semua** — tersimpan 100% lokal di `chrome.storage.local`.
-- **Shortcut Cepat:** Tekan `Alt + Shift + P` di WhatsApp Web untuk mengaktifkan/mematikan semua blur sekaligus.
+### Global Blur Controls (Sidebar Gear Icon `⚙` & Toolbar Popup)
+- **Blur Contact & Group Names:** Blur names in the chat list, active chat header, and info drawer.
+- **Blur Profile Photos / Avatars:** Blur contact and group avatars.
+- **Blur Chat Previews (Sidebar):** Independently blur last-message previews in the chat list.
+- **Blur Chat Messages:** Independently blur message bubbles, quoted replies, audio, and documents inside the active conversation.
+- **Blur Media:** Blur photos, videos, stickers, GIFs, and the media viewer.
+- **Hover to Unblur:** Temporarily reveal blurred elements on mouse hover.
+- **Adjustable Blur Intensity:** Customize blur strength from `2px` to `20px`.
+- **Quick Keyboard Shortcut:** Press `Alt + Shift + P` on WhatsApp Web to toggle all global blur rules on/off.
 
-## Cara Memasang di Chrome
+### Per-Chat / Group Custom Actions (Right-Click Avatar or Click `⋮`)
+- **Hide Chat (Local Only):** Hide any chat or group from the main chat list without leaving empty gaps.
+- **Per-Chat Blur:** Blur a specific chat/group (both in the sidebar and when opened), independent of the global blur toggle.
+- **Custom Flat Color Avatar:** Replace a chat's profile photo with a solid flat color using quick presets or a custom color picker.
+- **Rename Local Title (Visual Only):** Display a custom alias for any contact or group in the browser without modifying your actual WhatsApp contacts.
 
-1. Buka `chrome://extensions` di Google Chrome.
-2. Aktifkan **Developer mode** (pojok kanan atas).
-3. Klik **Load unpacked**.
-4. Pilih folder `wa-privacy-extension` ini.
-5. Buka atau refresh `https://web.whatsapp.com/`.
-6. Klik ikon extension **WA Privacy Shield** di toolbar Chrome untuk mengatur fitur.
+### In-Place "Hidden Chats" Sidebar Filter
+- Click the **Hidden Chats** button in the WhatsApp Web sidebar to filter the chat list in-place and view only your hidden chats.
+- Open, read, and reply to hidden conversations directly inside WhatsApp Web, or unhide them individually / all at once.
+- Everything is stored locally in `chrome.storage.local` (unofficial, browser-only).
 
-## Checklist Audit Keamanan Manual
+## Installation (Chrome / Chromium)
 
-Kamu bisa memverifikasi keamanan extension ini sendiri dengan mengecek 6 file yang ada:
+1. Clone or download this repository:
+   ```bash
+   git clone https://github.com/gammaprima/wa-privacy-extension.git
+   ```
+2. Open `chrome://extensions` in Google Chrome.
+3. Enable **Developer mode** (top-right toggle).
+4. Click **Load unpacked** (top-left) and select the `wa-privacy-extension` folder.
+5. Open or refresh `https://web.whatsapp.com/`.
+6. Use the **Hidden Chats** filter and **`⚙` Global Settings** icon in the WhatsApp Web sidebar, right-click any chat avatar / click **`⋮`** for per-chat actions, or click the extension icon in the Chrome toolbar.
+
+## Manual Security Audit Checklist
+
+You can easily verify that this extension is completely local and safe by inspecting the 6 source files:
 
 1. **`manifest.json`**:
-   - `permissions` hanya `["storage"]` (tidak ada `cookies`, `tabs`, `webRequest`, `<all_urls>`, dll.).
-   - `content_scripts` hanya berjalan di `https://web.whatsapp.com/*`.
-   - Tidak ada `background` service worker.
+   - Requests only `["storage"]` permission (no `cookies`, `tabs`, `webRequest`, `<all_urls>`, etc.).
+   - Content script runs strictly on `https://web.whatsapp.com/*`.
+   - No background service worker.
 2. **`content.js` & `popup.js`**:
-   - Tidak ada `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, atau URL eksternal.
-   - Tidak ada `eval()`, `new Function()`, atau `innerHTML` (semua DOM popup dibuat dengan `createElement` + `textContent`).
-   - Semua data tersimpan 100% lokal di `chrome.storage.local`.
+   - Zero network calls (`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, or external URLs).
+   - No `eval()`, `new Function()`, or `innerHTML` (all dynamic UI is built with `createElement`, `createElementNS`, and `textContent`).
+   - All settings, aliases, and per-chat rules are stored exclusively in `chrome.storage.local`.
 3. **`styles.css` & `popup.css`**:
-   - Murni CSS lokal, tidak memuat font atau resource eksternal.
+   - Pure local CSS with no external fonts or remote assets.
