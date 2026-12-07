@@ -2,6 +2,10 @@
 
 A lightweight, 100% local **Chrome Extension (Manifest V3)** for **WhatsApp Web** privacy — zero trackers, zero external network requests, and fully auditable source code.
 
+<img width="306" height="343" alt="Screenshot 2026-12-07 at 16 58 09" src="https://github.com/user-attachments/assets/49ff5054-98cd-4756-9a70-a157164d3ae2" />
+
+<img width="297" height="375" alt="Screenshot 2026-12-07 at 16 58 54" src="https://github.com/user-attachments/assets/bde9270e-0101-4ee4-bdeb-8a2cdd0c54a0" />
+
 ## Features
 
 ### Global Blur Controls (Sidebar Gear Icon `⚙` & Toolbar Popup)
