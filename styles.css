@@ -10,7 +10,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   1A. BLUR PREVIEW CHAT (Daftar chat di sidebar)
+   1A. BLUR CHAT PREVIEWS (Sidebar chat list)
    -------------------------------------------------------------------------- */
 html.wa-priv-enabled.wa-priv-blur-previews #pane-side [data-wa-priv-part="preview"],
 html.wa-priv-enabled.wa-priv-blur-previews #pane-side [data-testid="last-msg-status"],
@@ -20,7 +20,7 @@ html.wa-priv-enabled.wa-priv-blur-previews #pane-side [data-testid="cell-frame-s
 }
 
 /* --------------------------------------------------------------------------
-   1B. BLUR ISI PESAN (Ruang chat aktif di #main)
+   1B. BLUR MESSAGE CONTENT (Active chat area in #main)
    -------------------------------------------------------------------------- */
 html.wa-priv-enabled.wa-priv-blur-messages #main .message-in .selectable-text,
 html.wa-priv-enabled.wa-priv-blur-messages #main .message-out .selectable-text,
@@ -34,7 +34,7 @@ html.wa-priv-enabled.wa-priv-blur-messages #main [data-testid="document-thumb"] 
 }
 
 /* --------------------------------------------------------------------------
-   2. BLUR NAMA KONTAK & GRUP (Daftar chat, header chat aktif, drawer info)
+   2. BLUR CONTACT & GROUP NAMES (Chat list, active chat header, info drawer)
    -------------------------------------------------------------------------- */
 html.wa-priv-enabled.wa-priv-blur-names #pane-side [data-wa-priv-part="name"],
 html.wa-priv-enabled.wa-priv-blur-names #pane-side [data-testid="cell-frame-title"],
@@ -48,7 +48,7 @@ html.wa-priv-enabled.wa-priv-blur-names [data-testid="chat-info-drawer"] span[di
 }
 
 /* --------------------------------------------------------------------------
-   3. BLUR FOTO PROFIL / AVATAR
+   3. BLUR PROFILE PHOTOS / AVATARS
    -------------------------------------------------------------------------- */
 html.wa-priv-enabled.wa-priv-blur-avatars #pane-side img,
 html.wa-priv-enabled.wa-priv-blur-avatars #pane-side [data-testid="default-user"],
@@ -62,7 +62,7 @@ html.wa-priv-enabled.wa-priv-blur-avatars [data-testid="chat-info-drawer"] img {
 }
 
 /* --------------------------------------------------------------------------
-   4. BLUR MEDIA (Foto, video, stiker, GIF, thumbnail & media viewer)
+   4. BLUR MEDIA (Photos, videos, stickers, GIFs, thumbnails & media viewer)
    -------------------------------------------------------------------------- */
 html.wa-priv-enabled.wa-priv-blur-media #main img[src^="blob:"],
 html.wa-priv-enabled.wa-priv-blur-media #main img[src^="data:"],
@@ -83,25 +83,25 @@ html.wa-priv-enabled.wa-priv-blur-media [data-animate-media-viewer="true"] video
 /* --------------------------------------------------------------------------
    5. HOVER TO UNBLUR
    -------------------------------------------------------------------------- */
-/* Hover pada baris chat di sidebar membuka blur pesan, nama, dan avatar di baris itu */
+/* Hover on a sidebar chat row unblurs messages, name, and avatar in that row */
 html.wa-priv-enabled.wa-priv-hover-unblur #pane-side [role="listitem"]:hover *,
 html.wa-priv-enabled.wa-priv-hover-unblur #pane-side [role="row"]:hover * {
   filter: none !important;
 }
 
-/* Hover pada header chat aktif membuka blur nama & foto kontak */
+/* Hover on active chat header unblurs contact name & photo */
 html.wa-priv-enabled.wa-priv-hover-unblur #main header:hover * {
   filter: none !important;
 }
 
-/* Hover pada bubble pesan membuka blur teks & media di bubble tersebut */
+/* Hover on message bubble unblurs text & media in that bubble */
 html.wa-priv-enabled.wa-priv-hover-unblur #main .message-in:hover *,
 html.wa-priv-enabled.wa-priv-hover-unblur #main .message-out:hover *,
 html.wa-priv-enabled.wa-priv-hover-unblur #main [data-testid="msg-container"]:hover * {
   filter: none !important;
 }
 
-/* Hover pada media langsung / media viewer */
+/* Hover on media directly / media viewer */
 html.wa-priv-enabled.wa-priv-hover-unblur #main img:hover,
 html.wa-priv-enabled.wa-priv-hover-unblur #main video:hover,
 html.wa-priv-enabled.wa-priv-hover-unblur #main canvas:hover,
@@ -112,7 +112,7 @@ html.wa-priv-enabled.wa-priv-hover-unblur [data-animate-media-viewer="true"] vid
   filter: none !important;
 }
 
-/* Hover pada info drawer kanan */
+/* Hover on right info drawer */
 html.wa-priv-enabled.wa-priv-hover-unblur [data-testid="chat-info-drawer"] *:hover {
   filter: none !important;
 }

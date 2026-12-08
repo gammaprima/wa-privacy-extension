@@ -51,7 +51,7 @@
     if (entries.length === 0) {
       const empty = document.createElement("li");
       empty.className = "alias-empty";
-      empty.textContent = "Belum ada rename kontak/grup.";
+      empty.textContent = "No renamed contacts/groups yet.";
       aliasListEl.appendChild(empty);
       return;
     }
@@ -83,7 +83,7 @@
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "btn-delete";
-      delBtn.textContent = "Hapus";
+      delBtn.textContent = "Delete";
       delBtn.addEventListener("click", () => {
         const nextAliases = { ...currentAliases };
         delete nextAliases[original];
@@ -109,7 +109,7 @@
     if (entries.length === 0) {
       const empty = document.createElement("li");
       empty.className = "alias-empty";
-      empty.textContent = "Belum ada custom rule per chat/grup.";
+      empty.textContent = "No custom per-chat/group rules yet.";
       chatRulesListEl.appendChild(empty);
       return;
     }

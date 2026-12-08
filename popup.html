@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,19 +11,19 @@
     <header class="header">
       <div>
         <h1>WA Privacy Shield</h1>
-        <p class="subtitle">100% Lokal &middot; Tanpa Tracker</p>
+        <p class="subtitle">100% Local &middot; Zero Trackers</p>
       </div>
-      <label class="switch" title="Aktifkan / Matikan Semua Blur (Alt+Shift+P)">
+      <label class="switch" title="Enable / Disable All Blur (Alt+Shift+P)">
         <input type="checkbox" id="enabled" />
         <span class="slider"></span>
       </label>
     </header>
 
     <section class="card">
-      <h2 class="section-title">Pengaturan Blur</h2>
+      <h2 class="section-title">Blur Settings</h2>
 
       <label class="row">
-        <span>Blur Preview Chat (Sidebar)</span>
+        <span>Blur Chat Previews (Sidebar)</span>
         <span class="switch">
           <input type="checkbox" id="blurPreviews" />
           <span class="slider"></span>
@@ -31,7 +31,7 @@
       </label>
 
       <label class="row">
-        <span>Blur Isi Pesan Chat</span>
+        <span>Blur Chat Messages</span>
         <span class="switch">
           <input type="checkbox" id="blurMessages" />
           <span class="slider"></span>
@@ -39,7 +39,7 @@
       </label>
 
       <label class="row">
-        <span>Blur Nama Kontak &amp; Grup</span>
+        <span>Blur Contact &amp; Group Names</span>
         <span class="switch">
           <input type="checkbox" id="blurNames" />
           <span class="slider"></span>
@@ -47,7 +47,7 @@
       </label>
 
       <label class="row">
-        <span>Blur Foto Profil / Avatar</span>
+        <span>Blur Profile Photos / Avatars</span>
         <span class="switch">
           <input type="checkbox" id="blurAvatars" />
           <span class="slider"></span>
@@ -55,7 +55,7 @@
       </label>
 
       <label class="row">
-        <span>Blur Media (Foto, Video, Stiker)</span>
+        <span>Blur Media (Photos, Videos, Stickers)</span>
         <span class="switch">
           <input type="checkbox" id="blurMedia" />
           <span class="slider"></span>
@@ -63,7 +63,7 @@
       </label>
 
       <label class="row">
-        <span>Hover untuk Unblur</span>
+        <span>Hover to Unblur</span>
         <span class="switch">
           <input type="checkbox" id="hoverToUnblur" />
           <span class="slider"></span>
@@ -72,7 +72,7 @@
 
       <div class="range-row">
         <div class="range-header">
-          <span>Intensitas Blur</span>
+          <span>Blur Intensity</span>
           <strong id="blurIntensityValue">8px</strong>
         </div>
         <input type="range" id="blurIntensity" min="2" max="20" step="1" value="8" />
@@ -80,25 +80,25 @@
     </section>
 
     <section class="card">
-      <h2 class="section-title">Rename Tampilan Kontak / Grup</h2>
-      <p class="hint">Hanya mengubah tampilan di layar, tidak mengubah kontak WhatsApp.</p>
+      <h2 class="section-title">Rename Contact / Group Display</h2>
+      <p class="hint">Visual-only change on screen; does not modify your WhatsApp contacts.</p>
 
       <form id="aliasForm" class="alias-form">
         <input
           type="text"
           id="originalName"
-          placeholder="Nama asli (persis di WA)"
+          placeholder="Original name (exact in WA)"
           autocomplete="off"
           required
         />
         <input
           type="text"
           id="aliasName"
-          placeholder="Nama samaran / tampilan"
+          placeholder="Alias / display name"
           autocomplete="off"
           required
         />
-        <button type="submit" class="btn-primary">Simpan</button>
+        <button type="submit" class="btn-primary">Save</button>
       </form>
 
       <ul id="aliasList" class="alias-list"></ul>
@@ -107,14 +107,14 @@
     <section class="card">
       <div class="section-header-row">
         <h2 class="section-title">Custom Per-Chat Rules</h2>
-        <button type="button" id="unhideAllBtn" class="btn-link" hidden>Unhide Semua</button>
+        <button type="button" id="unhideAllBtn" class="btn-link" hidden>Unhide All</button>
       </div>
-      <p class="hint">Klik kanan foto profil atau klik ikon &#8942; pada chat di WA Web untuk Hide, Blur, atau Custom Color Flat.</p>
+      <p class="hint">Right-click a profile photo or click the &#8942; icon on a chat in WA Web to Hide, Blur, or set a Custom Flat Color.</p>
       <ul id="chatRulesList" class="alias-list"></ul>
     </section>
 
     <footer class="footer">
-      Shortcut: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> untuk toggle blur
+      Shortcut: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> to toggle blur
     </footer>
   </div>
 

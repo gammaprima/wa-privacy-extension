@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WA Privacy Shield (Local & Auditable)",
-  "version": "1.0.0",
-  "description": "Blur pesan, nama/foto kontak, media, hover-to-unblur, dan rename tampilan kontak/grup di WhatsApp Web secara lokal tanpa tracker.",
+  "version": "1.0.1",
+  "description": "Blur messages, contact/group names, avatars, and media, hover-to-unblur, hide chats, and visually rename contacts/groups in WhatsApp Web locally with zero trackers.",
   "permissions": [
     "storage"
   ],

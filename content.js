@@ -19,7 +19,7 @@
     blurMedia: true,
     hoverToUnblur: true,
     blurIntensity: 8,
-    aliases: {},   // { "Nama Asli": "Nama Samaran" }
+    aliases: {},   // { "Original Name": "Alias Name" }
     chatRules: {}, // { "normalized name": { name, hidden, blur, flatColor } }
     hiddenLabel: "Hidden Chats"
   };
@@ -361,7 +361,7 @@
 
   /**
    * Accurately tags the Name element vs the Preview Message element inside a chat row
-   * so "Blur Nama" and "Blur Preview Chat" never bleed into each other.
+   * so "Blur Names" and "Blur Chat Previews" never bleed into each other.
    */
   function tagRowNameAndPreview(row) {
     const titleEl = getTitleElementFromRow(row);
@@ -816,14 +816,14 @@
 
     const sub = document.createElement("div");
     sub.className = "wa-priv-pop-sub";
-    sub.textContent = "Atur blur global di WA Web";
+    sub.textContent = "Configure global blur in WA Web";
 
     titleWrap.appendChild(title);
     titleWrap.appendChild(sub);
 
     const masterSwitch = document.createElement("label");
     masterSwitch.className = "wa-priv-pop-switch";
-    masterSwitch.title = "Aktifkan / Matikan Semua Blur Global";
+    masterSwitch.title = "Enable / Disable All Global Blur";
 
     const masterInput = document.createElement("input");
     masterInput.type = "checkbox";
@@ -843,12 +843,12 @@
     pop.appendChild(header);
 
     // Individual Global Blur Toggles
-    pop.appendChild(createPopoverToggleRow("Blur Nama Kontak & Grup", "blurNames"));
-    pop.appendChild(createPopoverToggleRow("Blur Icon / Foto Chat", "blurAvatars"));
-    pop.appendChild(createPopoverToggleRow("Blur Preview Chat", "blurPreviews"));
-    pop.appendChild(createPopoverToggleRow("Blur Isi Pesan Chat", "blurMessages"));
-    pop.appendChild(createPopoverToggleRow("Blur Media (Foto/Video)", "blurMedia"));
-    pop.appendChild(createPopoverToggleRow("Hover untuk Unblur", "hoverToUnblur"));
+    pop.appendChild(createPopoverToggleRow("Blur Contact & Group Names", "blurNames"));
+    pop.appendChild(createPopoverToggleRow("Blur Chat Icons / Avatars", "blurAvatars"));
+    pop.appendChild(createPopoverToggleRow("Blur Chat Previews", "blurPreviews"));
+    pop.appendChild(createPopoverToggleRow("Blur Chat Messages", "blurMessages"));
+    pop.appendChild(createPopoverToggleRow("Blur Media (Photos/Videos)", "blurMedia"));
+    pop.appendChild(createPopoverToggleRow("Hover to Unblur", "hoverToUnblur"));
 
     // Blur intensity slider
     const rangeWrap = document.createElement("div");
@@ -858,7 +858,7 @@
     rangeHeader.className = "wa-priv-pop-range-header";
 
     const rangeLabel = document.createElement("span");
-    rangeLabel.textContent = "Intensitas Blur";
+    rangeLabel.textContent = "Blur Intensity";
 
     const rangeVal = document.createElement("strong");
     rangeVal.setAttribute("data-wa-priv-blur-val", "true");
@@ -887,7 +887,7 @@
 
     const footer = document.createElement("div");
     footer.className = "wa-priv-pop-footer";
-    footer.textContent = "Shortcut: Alt + Shift + P (Toggle Semua)";
+    footer.textContent = "Shortcut: Alt + Shift + P (Toggle All)";
     pop.appendChild(footer);
 
     document.body.appendChild(pop);
@@ -949,7 +949,7 @@
 
     const subtitle = document.createElement("div");
     subtitle.className = "wa-priv-menu-subtitle";
-    subtitle.textContent = "Custom Privacy (Lokal Browser)";
+    subtitle.textContent = "Custom Privacy (Browser Local)";
 
     header.appendChild(title);
     header.appendChild(subtitle);
@@ -1050,7 +1050,7 @@
     });
 
     const pickerText = document.createElement("span");
-    pickerText.textContent = "Pilih Warna...";
+    pickerText.textContent = "Pick Color...";
 
     pickerLabel.appendChild(colorInput);
     pickerLabel.appendChild(pickerText);
@@ -1060,7 +1060,7 @@
       const clearColorBtn = document.createElement("button");
       clearColorBtn.type = "button";
       clearColorBtn.className = "wa-priv-btn-clear-color";
-      clearColorBtn.textContent = "Hapus";
+      clearColorBtn.textContent = "Clear";
       clearColorBtn.addEventListener("click", () => {
         updateChatRule(chatKey, originalName, { flatColor: "" });
         openContextMenu(chatKey, originalName, x, y);
@@ -1079,10 +1079,10 @@
     renameLabel.className = "wa-priv-menu-section-label";
 
     const renameLabelText = document.createElement("span");
-    renameLabelText.textContent = "Rename Title (Lokal)";
+    renameLabelText.textContent = "Rename Title (Local)";
 
     const renameStatus = document.createElement("span");
-    renameStatus.textContent = currentAlias ? "Renamed" : "Asli";
+    renameStatus.textContent = currentAlias ? "Renamed" : "Original";
 
     renameLabel.appendChild(renameLabelText);
     renameLabel.appendChild(renameStatus);
@@ -1094,7 +1094,7 @@
     const renameInput = document.createElement("input");
     renameInput.type = "text";
     renameInput.className = "wa-priv-rename-input";
-    renameInput.placeholder = "Nama samaran...";
+    renameInput.placeholder = "Alias name...";
     renameInput.value = currentAlias;
     renameInput.autocomplete = "off";
     renameInput.addEventListener("keydown", (e) => {
@@ -1106,7 +1106,7 @@
     const saveAliasBtn = document.createElement("button");
     saveAliasBtn.type = "submit";
     saveAliasBtn.className = "wa-priv-btn-save-alias";
-    saveAliasBtn.textContent = "Simpan";
+    saveAliasBtn.textContent = "Save";
 
     renameForm.appendChild(renameInput);
     renameForm.appendChild(saveAliasBtn);
@@ -1115,7 +1115,7 @@
       const clearAliasBtn = document.createElement("button");
       clearAliasBtn.type = "button";
       clearAliasBtn.className = "wa-priv-btn-clear-color";
-      clearAliasBtn.title = "Kembalikan nama asli";
+      clearAliasBtn.title = "Restore original name";
       clearAliasBtn.textContent = "\u2715";
       clearAliasBtn.addEventListener("click", () => {
         removeAliasForChat(resolvedOriginal);
@@ -1143,7 +1143,7 @@
       const resetBtn = document.createElement("button");
       resetBtn.type = "button";
       resetBtn.className = "wa-priv-menu-reset";
-      resetBtn.textContent = "Reset Chat ke Default";
+      resetBtn.textContent = "Reset Chat to Default";
       resetBtn.addEventListener("click", () => {
         resetChatRule(chatKey, resolvedOriginal);
         closeContextMenu();
@@ -1224,7 +1224,7 @@
       btn.id = "wa-priv-hidden-toggle-btn";
       btn.setAttribute("role", "button");
       btn.setAttribute("tabindex", "0");
-      btn.title = "Filter: Tampilkan chat yang disembunyikan";
+      btn.title = "Filter: Show hidden chats";
 
       const left = document.createElement("span");
       left.className = "wa-priv-hidden-btn-left";
@@ -1331,7 +1331,7 @@
       const settingsBtn = document.createElement("button");
       settingsBtn.type = "button";
       settingsBtn.id = "wa-priv-global-settings-btn";
-      settingsBtn.title = "Global Blur Settings (Nama, Icon Chat, Preview Chat)";
+      settingsBtn.title = "Global Blur Settings (Names, Avatars, Chat Previews)";
       settingsBtn.setAttribute("aria-label", "Global Blur Settings");
       settingsBtn.appendChild(createGearIconSvg());
       settingsBtn.addEventListener("click", (e) => {
@@ -1365,7 +1365,7 @@
       unhideAllBtn.type = "button";
       unhideAllBtn.id = "wa-priv-banner-unhide-all";
       unhideAllBtn.className = "wa-priv-banner-btn";
-      unhideAllBtn.textContent = "Unhide Semua";
+      unhideAllBtn.textContent = "Unhide All";
       unhideAllBtn.addEventListener("click", () => {
         unhideAllChats();
       });
@@ -1373,7 +1373,7 @@
       const exitBtn = document.createElement("button");
       exitBtn.type = "button";
       exitBtn.className = "wa-priv-banner-btn";
-      exitBtn.title = "Kembali ke daftar chat utama";
+      exitBtn.title = "Back to main chat list";
       exitBtn.textContent = "\u2715";
       exitBtn.addEventListener("click", () => {
         setHiddenFilterActive(false);
@@ -1451,7 +1451,7 @@
       const empty = document.createElement("div");
       empty.className = "wa-priv-banner-empty";
       empty.textContent =
-        "Belum ada chat tersembunyi. Klik kanan foto profil atau klik ikon \u22EE pada chat untuk menyembunyikan.";
+        "No hidden chats yet. Right-click a profile photo or click the \u22EE icon on a chat to hide it.";
       extraEl.appendChild(empty);
       return;
     }
@@ -1461,7 +1461,7 @@
       wrap.className = "wa-priv-banner-offscreen";
 
       const label = document.createElement("span");
-      label.textContent = "Chat tersembunyi lainnya (scroll bawah / cari):";
+      label.textContent = "Other hidden chats (scroll down / search):";
       wrap.appendChild(label);
 
       for (const [chatKey, rule] of offscreenEntries) {
