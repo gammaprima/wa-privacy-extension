@@ -20,7 +20,8 @@
     hoverToUnblur: true,
     blurIntensity: 8,
     aliases: {},   // { "Nama Asli": "Nama Samaran" }
-    chatRules: {}  // { "normalized name": { name, hidden, blur, flatColor } }
+    chatRules: {}, // { "normalized name": { name, hidden, blur, flatColor } }
+    hiddenLabel: "Hidden Chats"
   };
 
   const PRESET_FLAT_COLORS = [
@@ -728,6 +729,25 @@
     return svg;
   }
 
+  function createPencilIconSvg() {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", "13");
+    svg.setAttribute("height", "13");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", "M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z");
+
+    svg.appendChild(path);
+    return svg;
+  }
+
   function createPopoverToggleRow(labelText, settingKey) {
     const label = document.createElement("label");
     label.className = "wa-priv-pop-row";
@@ -1154,6 +1174,21 @@
   /* ========================================================================
      SIDEBAR "HIDDEN CHATS" FILTER BUTTON & COMPACT BANNER
      ======================================================================== */
+  function getHiddenLabel() {
+    const raw =
+      typeof currentSettings.hiddenLabel === "string"
+        ? currentSettings.hiddenLabel.trim()
+        : "";
+    return raw || "Hidden Chats";
+  }
+
+  function saveHiddenLabel(nextLabel) {
+    const cleaned = (nextLabel || "").trim() || "Hidden Chats";
+    currentSettings.hiddenLabel = cleaned;
+    chrome.storage.local.set({ hiddenLabel: cleaned });
+    updateHiddenCounterBadge();
+  }
+
   function getHiddenEntries() {
     const rules = getChatRulesMap();
     return Object.entries(rules)
@@ -1185,14 +1220,90 @@
       bar = document.createElement("div");
       bar.id = "wa-priv-sidebar-bar";
 
-      const btn = document.createElement("button");
-      btn.type = "button";
+      const btn = document.createElement("div");
       btn.id = "wa-priv-hidden-toggle-btn";
+      btn.setAttribute("role", "button");
+      btn.setAttribute("tabindex", "0");
       btn.title = "Filter: Tampilkan chat yang disembunyikan";
 
       const left = document.createElement("span");
       left.className = "wa-priv-hidden-btn-left";
-      left.textContent = "\u{1F648} Hidden Chats";
+
+      const labelEl = document.createElement("span");
+      labelEl.id = "wa-priv-hidden-label";
+      labelEl.className = "wa-priv-hidden-label";
+      labelEl.textContent = getHiddenLabel();
+
+      const labelInput = document.createElement("input");
+      labelInput.type = "text";
+      labelInput.id = "wa-priv-hidden-label-input";
+      labelInput.className = "wa-priv-hidden-label-input";
+      labelInput.maxLength = 40;
+      labelInput.placeholder = "Hidden Chats";
+      labelInput.setAttribute("aria-label", "Rename Hidden Chats label");
+
+      const renameBtn = document.createElement("button");
+      renameBtn.type = "button";
+      renameBtn.id = "wa-priv-hidden-rename-btn";
+      renameBtn.className = "wa-priv-hidden-rename-btn";
+      renameBtn.title = "Rename label";
+      renameBtn.setAttribute("aria-label", "Rename label");
+      renameBtn.appendChild(createPencilIconSvg());
+
+      let isRenaming = false;
+      let cancelRename = false;
+
+      const startRename = (e) => {
+        if (e) e.stopPropagation();
+        if (isRenaming) return;
+        isRenaming = true;
+        cancelRename = false;
+        btn.classList.add("editing");
+        labelInput.value = getHiddenLabel();
+        labelInput.focus();
+        labelInput.select();
+      };
+
+      const finishRename = (commit) => {
+        if (!isRenaming) return;
+        isRenaming = false;
+        btn.classList.remove("editing");
+        if (commit) {
+          saveHiddenLabel(labelInput.value);
+        } else {
+          labelEl.textContent = getHiddenLabel();
+        }
+      };
+
+      renameBtn.addEventListener("click", startRename);
+
+      labelInput.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+
+      labelInput.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          finishRename(true);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          cancelRename = true;
+          finishRename(false);
+        }
+      });
+
+      labelInput.addEventListener("blur", () => {
+        if (cancelRename) {
+          cancelRename = false;
+          return;
+        }
+        finishRename(true);
+      });
+
+      left.appendChild(labelEl);
+      left.appendChild(labelInput);
+      left.appendChild(renameBtn);
 
       const countBadge = document.createElement("span");
       countBadge.id = "wa-priv-hidden-count";
@@ -1203,8 +1314,18 @@
       btn.appendChild(countBadge);
 
       btn.addEventListener("click", () => {
+        if (isRenaming) return;
         closeSettingsPopover();
         setHiddenFilterActive(!hiddenFilterActive);
+      });
+
+      btn.addEventListener("keydown", (e) => {
+        if (isRenaming || e.target !== btn) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          closeSettingsPopover();
+          setHiddenFilterActive(!hiddenFilterActive);
+        }
       });
 
       const settingsBtn = document.createElement("button");
@@ -1235,7 +1356,7 @@
       const info = document.createElement("span");
       info.id = "wa-priv-banner-info";
       info.className = "wa-priv-banner-info";
-      info.textContent = "Filter: Hidden Chats";
+      info.textContent = `Filter: ${getHiddenLabel()}`;
 
       const actions = document.createElement("div");
       actions.className = "wa-priv-banner-actions";
@@ -1291,6 +1412,11 @@
       toggleBtn.classList.toggle("active", hiddenFilterActive);
     }
 
+    const labelEl = document.getElementById("wa-priv-hidden-label");
+    if (labelEl && (!toggleBtn || !toggleBtn.classList.contains("editing"))) {
+      labelEl.textContent = getHiddenLabel();
+    }
+
     const settingsBtn = document.getElementById("wa-priv-global-settings-btn");
     if (settingsBtn) {
       settingsBtn.classList.toggle("off", !currentSettings.enabled);
@@ -1298,7 +1424,7 @@
 
     const infoEl = document.getElementById("wa-priv-banner-info");
     if (infoEl) {
-      infoEl.textContent = `Filter: Hidden (${count})`;
+      infoEl.textContent = `Filter: ${getHiddenLabel()} (${count})`;
     }
 
     const unhideAllBtn = document.getElementById("wa-priv-banner-unhide-all");

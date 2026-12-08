@@ -506,11 +506,13 @@ body:not(.dark) .wa-priv-rename-input {
 #wa-priv-hidden-toggle-btn {
   flex: 1;
   min-width: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 11px;
+  padding: 6px 11px;
+  min-height: 34px;
   border: 1px solid rgba(134, 150, 160, 0.22);
   border-radius: 8px;
   background: rgba(134, 150, 160, 0.08);
@@ -518,6 +520,7 @@ body:not(.dark) .wa-priv-rename-input {
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
+  user-select: none;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
@@ -704,9 +707,74 @@ body:not(.dark) #wa-priv-hidden-toggle-btn {
 }
 
 .wa-priv-hidden-btn-left {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+.wa-priv-hidden-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-priv-hidden-rename-btn {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: currentColor;
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.wa-priv-hidden-rename-btn:hover {
+  opacity: 1;
+  background: rgba(134, 150, 160, 0.2);
+}
+
+.wa-priv-hidden-label-input {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 2px 6px;
+  border: 1px solid #00a884;
+  border-radius: 5px;
+  background: rgba(17, 27, 33, 0.85);
+  color: #e9edef;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+body:not(.dark) .wa-priv-hidden-label-input {
+  background: #ffffff;
+  color: #111b21;
+}
+
+#wa-priv-hidden-toggle-btn.editing {
+  cursor: default;
+  border-color: #00a884;
+}
+
+#wa-priv-hidden-toggle-btn.editing .wa-priv-hidden-label,
+#wa-priv-hidden-toggle-btn.editing .wa-priv-hidden-rename-btn {
+  display: none;
+}
+
+#wa-priv-hidden-toggle-btn.editing .wa-priv-hidden-label-input {
+  display: block;
 }
 
 .wa-priv-hidden-count {

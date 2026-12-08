@@ -17,7 +17,8 @@
     hoverToUnblur: true,
     blurIntensity: 8,
     aliases: {},
-    chatRules: {}
+    chatRules: {},
+    hiddenLabel: "Hidden Chats"
   };
 
   const TOGGLE_KEYS = [
