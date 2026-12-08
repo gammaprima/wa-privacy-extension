@@ -1,14 +1,26 @@
 {
   "manifest_version": 3,
   "name": "WA Privacy Shield (Local & Auditable)",
-  "version": "1.0.1",
-  "description": "Blur messages, contact/group names, avatars, and media, hover-to-unblur, hide chats, and visually rename contacts/groups in WhatsApp Web locally with zero trackers.",
+  "version": "1.0.2",
+  "description": "Blur messages, names, avatars & media, hide chats, and visually rename contacts on WhatsApp Web. 100% local, zero trackers.",
   "permissions": [
     "storage"
   ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_title": "WA Privacy Shield",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "content_scripts": [
     {

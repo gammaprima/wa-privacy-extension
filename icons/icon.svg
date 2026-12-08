@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Smooth Flat Gradient (WhatsApp Emerald to Deep Teal) -->
+    <linearGradient id="flatShieldGrad" x1="12%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#25d366" />
+      <stop offset="52%" stop-color="#00a884" />
+      <stop offset="100%" stop-color="#006b5b" />
+    </linearGradient>
+
+    <!-- Soft Mint Flat Gradient for Eye Accent -->
+    <linearGradient id="flatAccentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8fff7" />
+      <stop offset="100%" stop-color="#a7f3d0" />
+    </linearGradient>
+
+    <!-- Clean Cutout Mask so Shield Gradient Shows Through Behind Slash -->
+    <mask id="eyeSlashMask">
+      <rect x="-100" y="-100" width="200" height="200" fill="#ffffff" />
+      <line x1="-52" y1="-52" x2="52" y2="52" stroke="#000000" stroke-width="24" stroke-linecap="round" />
+    </mask>
+  </defs>
+
+  <!-- Pure Flat Shield Silhouette -->
+  <path
+    d="M256 28 C256 28 142 68 68 86 C60 88 54 95 54 104 L54 234 C54 352 138 440 246 482 C252 484 260 484 266 482 C374 440 458 352 458 234 L458 104 C458 95 452 88 444 86 C370 68 256 28 256 28 Z"
+    fill="url(#flatShieldGrad)"
+  />
+
+  <!-- Flat Geometric Letter W -->
+  <path
+    d="M138 148 L184 274 L256 184 L328 274 L374 148"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="40"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Minimal Flat Privacy Eye-Slash (Centered below W) -->
+  <g transform="translate(256, 366)">
+    <g mask="url(#eyeSlashMask)">
+      <!-- Eye contour -->
+      <path
+        d="M-66 0 C-46 -34 -22 -46 0 -46 C22 -46 46 -34 66 0 C46 34 22 46 0 46 C-22 46 -46 34 -66 0 Z"
+        fill="none"
+        stroke="url(#flatAccentGrad)"
+        stroke-width="15"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <!-- Pupil -->
+      <circle cx="0" cy="0" r="20" fill="url(#flatAccentGrad)" />
+    </g>
+    <!-- Flat diagonal privacy slash -->
+    <line x1="-46" y1="-46" x2="46" y2="46" stroke="#ffffff" stroke-width="15" stroke-linecap="round" />
+  </g>
+</svg>

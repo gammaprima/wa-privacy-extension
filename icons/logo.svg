@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Leg 1 (\): Deep forest emerald -->
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#046C4E"/>
+    </linearGradient>
+
+    <!-- Leg 2 (/): Recessed deep-to-mid teal emerald -->
+    <linearGradient id="g2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#05664C"/>
+      <stop offset="100%" stop-color="#0A8A68"/>
+    </linearGradient>
+
+    <!-- Leg 3 (\): Mid-bright emerald -->
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00A884"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+
+    <!-- Leg 4 (/): Shared W-A leg, vibrant emerald to bright green -->
+    <linearGradient id="g4" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#25D366"/>
+    </linearGradient>
+
+    <!-- Leg 5 (\): Front right leg of A, luminous green gradient -->
+    <linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34E89E"/>
+      <stop offset="50%" stop-color="#25D366"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+
+    <!-- Accent inside A: Bright mint-green rounded wedge -->
+    <linearGradient id="gAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#25D366"/>
+    </linearGradient>
+  </defs>
+
+  <!--
+    WA Geometric Ribbon Monogram
+    Coordinates: yTop = 132, yBot = 380 (height = 248), stroke width = 62
+    x0=34 -> x1=110 -> x2=186 -> x3=262 -> x4=338 -> x5=414 (right edge = 476)
+  -->
+
+  <!-- Layer 1 (Back): Leg 2 (/) - W inner upstroke -->
+  <path
+    d="M 122 380
+       Q 110 380 114 368
+       L 182 144
+       Q 186 132 198 132
+       L 236 132
+       Q 248 132 244 144
+       L 176 368
+       Q 172 380 160 380
+       Z"
+    fill="url(#g2)"
+  />
+
+  <!-- Layer 2 (Front-left): Leg 1 (\) - W left downstroke -->
+  <path
+    d="M 46 132
+       L 84 132
+       Q 96 132 100 144
+       L 168 368
+       Q 172 380 160 380
+       L 122 380
+       Q 110 380 106 368
+       L 38 144
+       Q 34 132 46 132
+       Z"
+    fill="url(#g1)"
+  />
+
+  <!-- Layer 3 (Back-right): Leg 4 (/) - Shared W right upstroke & A left leg -->
+  <path
+    d="M 274 380
+       Q 262 380 266 368
+       L 334 144
+       Q 338 132 350 132
+       L 388 132
+       Q 400 132 396 144
+       L 328 368
+       Q 324 380 312 380
+       Z"
+    fill="url(#g4)"
+  />
+
+  <!-- Layer 4 (Mid-front): Leg 3 (\) - W center downstroke -->
+  <path
+    d="M 198 132
+       L 236 132
+       Q 248 132 252 144
+       L 320 368
+       Q 324 380 312 380
+       L 274 380
+       Q 262 380 258 368
+       L 190 144
+       Q 186 132 198 132
+       Z"
+    fill="url(#g3)"
+  />
+
+  <!-- Layer 5 (Front-right): Leg 5 (\) - A right leg -->
+  <path
+    d="M 350 132
+       L 388 132
+       Q 400 132 404 144
+       L 472 368
+       Q 476 380 464 380
+       L 426 380
+       Q 414 380 410 368
+       L 342 144
+       Q 338 132 350 132
+       Z"
+    fill="url(#g5)"
+  />
+
+  <!-- Layer 6: Inner A floating rounded triangle accent (echoes reference) -->
+  <path
+    d="M 353 310
+       L 387 310
+       Q 395 310 391 318
+       L 375 352
+       Q 370 361 365 352
+       L 349 318
+       Q 345 310 353 310
+       Z"
+    fill="url(#gAccent)"
+  />
+</svg>
