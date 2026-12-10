@@ -2,9 +2,11 @@
 
 A lightweight, 100% local **Chrome Extension (Manifest V3)** for **WhatsApp Web** privacy — zero trackers, zero external network requests, and fully auditable source code.
 
-<img width="306" height="343" alt="Screenshot 2026-12-07 at 16 58 09" src="https://github.com/user-attachments/assets/49ff5054-98cd-4756-9a70-a157164d3ae2" />
-
-<img width="297" height="375" alt="Screenshot 2026-12-07 at 16 58 54" src="https://github.com/user-attachments/assets/bde9270e-0101-4ee4-bdeb-8a2cdd0c54a0" />
+<img width="1329" height="822" alt="Screenshot 2026-12-10 at 16 55 41" src="https://github.com/user-attachments/assets/760d3a29-a242-4013-b8cc-eeac9084bcae" />
+<img width="1329" height="824" alt="Screenshot 2026-12-10 at 16 56 01" src="https://github.com/user-attachments/assets/7f5cddb3-2cf7-4d4c-b441-201c8c9b60ff" />
+<img width="1329" height="823" alt="Screenshot 2026-12-10 at 16 56 18" src="https://github.com/user-attachments/assets/fdb713d3-3660-4126-aae7-1d979476bd9b" />
+<img width="1330" height="823" alt="Screenshot 2026-12-10 at 16 57 08" src="https://github.com/user-attachments/assets/05e4940d-af96-4cc3-950f-9d77ece36378" />
+<img width="1329" height="822" alt="Screenshot 2026-12-10 at 17 01 49" src="https://github.com/user-attachments/assets/2d361d1d-76c6-45c4-9e81-5904feba1c8a" />
 
 ## Features
 
