@@ -16,6 +16,7 @@
     blurMedia: true,
     hoverToUnblur: true,
     blurIntensity: 8,
+    glassTheme: false,
     aliases: {},
     chatRules: {},
     hiddenLabel: "Hidden Chats"
@@ -28,7 +29,8 @@
     "blurNames",
     "blurAvatars",
     "blurMedia",
-    "hoverToUnblur"
+    "hoverToUnblur",
+    "glassTheme"
   ];
 
   const blurIntensityInput = document.getElementById("blurIntensity");
@@ -42,6 +44,10 @@
 
   let currentAliases = {};
   let currentChatRules = {};
+
+  function applyPopupTheme(isGlass) {
+    document.documentElement.classList.toggle("wa-priv-theme-glass", Boolean(isGlass));
+  }
 
   function renderAliases(aliases) {
     currentAliases = { ...aliases };
@@ -183,8 +189,34 @@
     blurIntensityInput.value = String(intensity);
     blurIntensityValue.textContent = `${intensity}px`;
 
+    applyPopupTheme(items.glassTheme);
     renderAliases(items.aliases || {});
     renderChatRules(items.chatRules || {});
+  });
+
+  // Keep popup in sync if settings change from inside WhatsApp Web
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local") return;
+    for (const key of TOGGLE_KEYS) {
+      if (changes[key]) {
+        const el = document.getElementById(key);
+        if (el) el.checked = Boolean(changes[key].newValue);
+      }
+    }
+    if (changes.glassTheme) {
+      applyPopupTheme(changes.glassTheme.newValue);
+    }
+    if (changes.blurIntensity) {
+      const intensity = Number(changes.blurIntensity.newValue) || 8;
+      blurIntensityInput.value = String(intensity);
+      blurIntensityValue.textContent = `${intensity}px`;
+    }
+    if (changes.aliases) {
+      renderAliases(changes.aliases.newValue || {});
+    }
+    if (changes.chatRules) {
+      renderChatRules(changes.chatRules.newValue || {});
+    }
   });
 
   unhideAllBtn.addEventListener("click", () => {
@@ -209,6 +241,9 @@
     const el = document.getElementById(key);
     if (!el) continue;
     el.addEventListener("change", () => {
+      if (key === "glassTheme") {
+        applyPopupTheme(el.checked);
+      }
       chrome.storage.local.set({ [key]: el.checked });
     });
   }

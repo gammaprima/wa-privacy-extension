@@ -19,6 +19,7 @@
     blurMedia: true,
     hoverToUnblur: true,
     blurIntensity: 8,
+    glassTheme: false,
     aliases: {},   // { "Original Name": "Alias Name" }
     chatRules: {}, // { "normalized name": { name, hidden, blur, flatColor } }
     hiddenLabel: "Hidden Chats"
@@ -233,6 +234,7 @@
     root.classList.toggle("wa-priv-blur-avatars", Boolean(settings.blurAvatars));
     root.classList.toggle("wa-priv-blur-media", Boolean(settings.blurMedia));
     root.classList.toggle("wa-priv-hover-unblur", Boolean(settings.hoverToUnblur));
+    root.classList.toggle("wa-priv-theme-glass", Boolean(settings.glassTheme));
 
     const intensity = Math.min(20, Math.max(2, Number(settings.blurIntensity) || 8));
     root.style.setProperty("--wa-priv-blur", `${intensity}px`);
@@ -456,30 +458,88 @@
     return raw.trim();
   }
 
+  function isAvatarSizedBox(el, containerEl) {
+    if (!el || el === containerEl || el.nodeType !== 1) return false;
+    if (el.classList.contains("wa-priv-row-menu-btn")) return false;
+    if (el.querySelector('[data-wa-priv-part="name"], [data-wa-priv-part="preview"]')) {
+      return false;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 32 || rect.width > 72 || rect.height < 32 || rect.height > 72) {
+      return false;
+    }
+    if (Math.abs(rect.width - rect.height) > 10) return false;
+
+    const cRect = containerEl.getBoundingClientRect();
+    if (cRect.width > 0 && rect.left - cRect.left > 100) return false;
+
+    return true;
+  }
+
+  function promoteToOuterAvatarWrap(el, containerEl) {
+    if (!el) return null;
+    let current = el;
+    // Climb up to 3 levels to include any circular Status ring wrapper around the avatar
+    for (let i = 0; i < 3; i++) {
+      const parent = current.parentElement;
+      if (!parent || parent === containerEl) break;
+      if (isAvatarSizedBox(parent, containerEl)) {
+        current = parent;
+      } else {
+        break;
+      }
+    }
+    return current;
+  }
+
   function findAvatarContainer(containerEl) {
     if (!containerEl) return null;
 
-    // Prefer non-emoji <img> (profile photos are typically >= 28px)
+    // 1. Prefer non-emoji <img> (profile photos are typically >= 26px)
     const imgs = containerEl.querySelectorAll("img");
     for (const img of imgs) {
       if (img.classList.contains("emoji") || img.hasAttribute("data-emoji")) continue;
       const rect = img.getBoundingClientRect();
       if ((rect.width >= 26 && rect.height >= 26) || img.src.includes("pps.whatsapp.net")) {
-        return img.parentElement || img;
+        return promoteToOuterAvatarWrap(img.parentElement || img, containerEl);
       }
     }
 
-    // Fallback to default user/group SVG icons
+    // 2. Fallback to default user/group/community/newsletter SVG icons
     const defaultIcon = containerEl.querySelector(
-      '[data-testid="default-user"], [data-testid="default-group"]'
+      '[data-testid="default-user"], [data-testid="default-group"], ' +
+      '[data-testid="default-contact-refreshed"], [data-testid="default-group-refreshed"], ' +
+      '[data-icon="default-user"], [data-icon="default-group"], ' +
+      '[data-icon="default-contact-refreshed"], [data-icon="default-group-refreshed"], ' +
+      '[data-icon="default-community-refreshed"], [data-icon="default-newsletter"]'
     );
     if (defaultIcon) {
-      return defaultIcon.parentElement || defaultIcon;
+      return promoteToOuterAvatarWrap(defaultIcon.parentElement || defaultIcon, containerEl);
     }
 
-    // Fallback: first circular/avatar-sized image
+    // 3. Fallback for letter/initial avatars (e.g. "B") and status-ring avatars without <img>
+    const candidates = containerEl.querySelectorAll("div, span, button");
+    for (const el of candidates) {
+      if (!isAvatarSizedBox(el, containerEl)) continue;
+      const style = window.getComputedStyle(el);
+      const radius = parseFloat(style.borderTopLeftRadius) || 0;
+      const hasSvg = Boolean(el.querySelector("svg"));
+      const hasBg =
+        style.backgroundColor &&
+        style.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+        style.backgroundColor !== "transparent";
+      const text = (el.textContent || "").trim();
+      const isInitialOrIcon =
+        hasSvg || (text.length > 0 && text.length <= 3 && hasBg) || radius >= 16;
+      if (isInitialOrIcon) {
+        return promoteToOuterAvatarWrap(el, containerEl);
+      }
+    }
+
+    // 4. Last fallback: first circular/avatar-sized image
     if (imgs.length > 0) {
-      return imgs[0].parentElement || imgs[0];
+      return promoteToOuterAvatarWrap(imgs[0].parentElement || imgs[0], containerEl);
     }
 
     return null;
@@ -496,12 +556,19 @@
 
   function applyFlatColorToContainer(scopeEl, flatColor) {
     const prevStyled = scopeEl.querySelectorAll('[data-wa-priv-flat-color="true"]');
+    const prevWraps = scopeEl.querySelectorAll('[data-wa-priv-avatar-wrap="true"]');
     const avatarWrap = findAvatarContainer(scopeEl);
 
     for (const el of prevStyled) {
       if (el !== avatarWrap || !flatColor) {
         el.removeAttribute("data-wa-priv-flat-color");
         el.style.removeProperty("--wa-priv-flat-color");
+      }
+    }
+
+    for (const el of prevWraps) {
+      if (el !== avatarWrap) {
+        el.removeAttribute("data-wa-priv-avatar-wrap");
       }
     }
 
@@ -884,6 +951,12 @@
     rangeWrap.appendChild(rangeHeader);
     rangeWrap.appendChild(rangeInput);
     pop.appendChild(rangeWrap);
+
+    // Appearance / Theme toggle
+    const themeSection = document.createElement("div");
+    themeSection.className = "wa-priv-pop-section";
+    themeSection.appendChild(createPopoverToggleRow("Transparent Glass Theme", "glassTheme"));
+    pop.appendChild(themeSection);
 
     const footer = document.createElement("div");
     footer.className = "wa-priv-pop-footer";
@@ -1575,6 +1648,325 @@
   });
 
   /* ========================================================================
+     TRANSPARENT GLASS BUBBLE SYNC (DOM-resilient for StyleX WA Web)
+     ======================================================================== */
+  function isTransparentColor(bg) {
+    if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") return true;
+    const match = bg.match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([0-9.]+)\s*\)$/);
+    return Boolean(match && parseFloat(match[1]) === 0);
+  }
+
+  function findBubbleSurfaceElement(messageRow) {
+    const known = messageRow.querySelector('[data-testid="msg-container"]');
+    if (known) {
+      const bg = window.getComputedStyle(known).backgroundColor;
+      if (!isTransparentColor(bg)) return { el: known, origBg: bg };
+    }
+
+    const queue = [];
+    for (const child of messageRow.children) {
+      if (child.tagName === "DIV") queue.push(child);
+    }
+
+    let visited = 0;
+    while (queue.length > 0 && visited < 30) {
+      const node = queue.shift();
+      visited += 1;
+
+      if (
+        node.getAttribute("role") === "button" ||
+        node.getAttribute("data-testid") === "quoted-message"
+      ) {
+        continue;
+      }
+
+      const style = window.getComputedStyle(node);
+      if (!isTransparentColor(style.backgroundColor)) {
+        const rect = node.getBoundingClientRect();
+        if (rect.width >= 36 && rect.height >= 20) {
+          return { el: node, origBg: style.backgroundColor };
+        }
+      }
+
+      for (const child of node.children) {
+        if (child.tagName === "DIV") queue.push(child);
+      }
+    }
+
+    return null;
+  }
+
+  function clearGlassBubbleTags() {
+    const tagged = document.querySelectorAll(
+      [
+        "[data-wa-priv-glass-bubble]",
+        "[data-wa-priv-glass-bubble-inner]",
+        "[data-wa-priv-glass-checked]",
+        "[data-wa-priv-glass-canvas]",
+        "[data-wa-priv-glass-shell]",
+        "[data-wa-priv-glass-panel]",
+        "[data-wa-priv-glass-row]",
+        "[data-wa-priv-glass-chat-card]"
+      ].join(", ")
+    );
+    for (const el of tagged) {
+      el.removeAttribute("data-wa-priv-glass-bubble");
+      el.removeAttribute("data-wa-priv-glass-bubble-inner");
+      el.removeAttribute("data-wa-priv-glass-checked");
+      el.removeAttribute("data-wa-priv-glass-canvas");
+      el.removeAttribute("data-wa-priv-glass-shell");
+      el.removeAttribute("data-wa-priv-glass-panel");
+      el.removeAttribute("data-wa-priv-glass-row");
+      el.removeAttribute("data-wa-priv-glass-chat-card");
+    }
+  }
+
+  function tagOpaqueAncestorsTransparent(startEl, stopEl) {
+    let cur = startEl ? startEl.parentElement : null;
+    while (cur && cur !== stopEl && cur !== document.body && cur !== document.documentElement) {
+      if (cur.getAttribute("data-wa-priv-glass-shell") !== "true") {
+        const bg = window.getComputedStyle(cur).backgroundColor;
+        if (!isTransparentColor(bg)) {
+          cur.setAttribute("data-wa-priv-glass-shell", "true");
+        }
+      }
+      cur = cur.parentElement;
+    }
+  }
+
+  function revealFullAppGlassShell() {
+    const appEl = document.getElementById("app");
+    if (!appEl) return;
+
+    const vw = window.innerWidth || 1200;
+    const vh = window.innerHeight || 800;
+
+    // 1. Make opaque outer app shell wrappers transparent so body's full-screen aurora shines through
+    const sideEl = document.getElementById("side");
+    const mainEl = document.getElementById("main");
+    const paneSide = document.getElementById("pane-side");
+
+    if (sideEl) tagOpaqueAncestorsTransparent(sideEl, appEl);
+    if (mainEl) tagOpaqueAncestorsTransparent(mainEl, appEl);
+
+    // Also inspect top-level layout panes under #app (left nav rail, welcome pane, column wrappers)
+    const shellCandidates = appEl.querySelectorAll(
+      ":scope > div, :scope > div > div, :scope > div > div > div, :scope > div > div > div > div"
+    );
+    for (const el of shellCandidates) {
+      if (
+        el.id === "side" ||
+        el.id === "main" ||
+        el.getAttribute("data-wa-priv-glass-shell") === "true" ||
+        el.getAttribute("data-wa-priv-glass-panel")
+      ) {
+        continue;
+      }
+      if (el.closest("#wa-priv-settings-popover, #wa-priv-context-menu")) continue;
+
+      const rect = el.getBoundingClientRect();
+      if (rect.height < vh * 0.6) continue;
+
+      const bg = window.getComputedStyle(el).backgroundColor;
+      if (isTransparentColor(bg)) continue;
+
+      // Narrow full-height left icon rail (typically 48px-88px wide on the far left)
+      if (rect.left <= 24 && rect.width >= 44 && rect.width <= 96) {
+        el.setAttribute("data-wa-priv-glass-panel", "rail");
+      } else if (rect.width >= vw * 0.25) {
+        el.setAttribute("data-wa-priv-glass-shell", "true");
+      }
+    }
+
+    // Also check <header> acting as left nav rail in newer WA Web builds
+    const navHeaders = appEl.querySelectorAll("header");
+    for (const hdr of navHeaders) {
+      if (hdr.getAttribute("data-wa-priv-glass-panel")) continue;
+      const rect = hdr.getBoundingClientRect();
+      if (rect.left <= 24 && rect.width >= 44 && rect.width <= 96 && rect.height >= vh * 0.6) {
+        hdr.setAttribute("data-wa-priv-glass-panel", "rail");
+      }
+    }
+
+    // 2. Make opaque inner wrappers inside #side (search container, filter bar, chat list wrapper) transparent
+    if (sideEl) {
+      const sideRect = sideEl.getBoundingClientRect();
+      const sideChildren = sideEl.querySelectorAll(":scope > div, :scope > div > div, :scope > header");
+      for (const el of sideChildren) {
+        if (
+          el.id === "wa-priv-sidebar-bar" ||
+          el.id === "wa-priv-hidden-banner" ||
+          el.getAttribute("data-wa-priv-glass-shell") === "true" ||
+          el.getAttribute("data-wa-priv-glass-panel")
+        ) {
+          continue;
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.width < sideRect.width * 0.7) continue;
+        const bg = window.getComputedStyle(el).backgroundColor;
+        if (isTransparentColor(bg)) continue;
+
+        if (el.tagName === "HEADER") {
+          el.setAttribute("data-wa-priv-glass-panel", "header");
+        } else {
+          el.setAttribute("data-wa-priv-glass-shell", "true");
+        }
+      }
+    }
+
+    // 3. Make chat list rows inside #pane-side transparent so the sidebar glass & aurora show through
+    if (paneSide) {
+      const gridContainers = paneSide.querySelectorAll('[role="grid"], [role="list"]');
+      for (const grid of gridContainers) {
+        if (grid.getAttribute("data-wa-priv-glass-shell") === "true") continue;
+        const bg = window.getComputedStyle(grid).backgroundColor;
+        if (!isTransparentColor(bg)) {
+          grid.setAttribute("data-wa-priv-glass-shell", "true");
+        }
+      }
+
+      const chatRows = paneSide.querySelectorAll(
+        '[role="listitem"]:not([data-wa-priv-glass-checked="true"]), [role="row"]:not([data-wa-priv-glass-checked="true"])'
+      );
+      for (const row of chatRows) {
+        row.setAttribute("data-wa-priv-glass-checked", "true");
+        row.setAttribute("data-wa-priv-glass-row", "true");
+
+        // Find the inner rounded chat card (if WA Web uses rounded row cards) and clear outer opaque fills
+        const rowRect = row.getBoundingClientRect();
+        let cardEl = null;
+        const innerWrappers = row.querySelectorAll(":scope > div, :scope > div > div, :scope > div > div > div");
+        for (const wrap of innerWrappers) {
+          if (wrap.getAttribute("data-wa-priv-flat-color") === "true") continue;
+          const wrapRect = wrap.getBoundingClientRect();
+          if (rowRect.width > 0 && wrapRect.width < rowRect.width * 0.72) continue;
+
+          const style = window.getComputedStyle(wrap);
+          const radius = parseFloat(style.borderTopLeftRadius) || 0;
+          if (!cardEl && radius >= 6) {
+            cardEl = wrap;
+            wrap.setAttribute("data-wa-priv-glass-chat-card", "true");
+          } else if (!isTransparentColor(style.backgroundColor)) {
+            wrap.setAttribute("data-wa-priv-glass-row", "true");
+          }
+        }
+
+        // Fallback if WA Web row has no inner rounded card: tag the first full-width wrapper as the card
+        if (!cardEl && row.firstElementChild && row.firstElementChild.tagName === "DIV") {
+          row.firstElementChild.setAttribute("data-wa-priv-glass-chat-card", "true");
+        }
+      }
+    }
+
+    // 4. Make default welcome / empty chat-room pane (when no chat is selected) transparent
+    if (!mainEl) {
+      const rightPaneCandidates = appEl.querySelectorAll(
+        "div:not([data-wa-priv-glass-shell]):not([data-wa-priv-glass-panel]), main:not([data-wa-priv-glass-shell]), section:not([data-wa-priv-glass-shell])"
+      );
+      for (const el of rightPaneCandidates) {
+        if (sideEl && (el === sideEl || sideEl.contains(el))) continue;
+        if (el.closest("#wa-priv-settings-popover, #wa-priv-context-menu")) continue;
+
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 200 || rect.height < 140) continue;
+
+        const style = window.getComputedStyle(el);
+        if (isTransparentColor(style.backgroundColor)) continue;
+
+        // Large full-pane welcome backdrop (whether full-width or right-column)
+        if (rect.width >= vw * 0.35 && rect.height >= vh * 0.45) {
+          el.setAttribute("data-wa-priv-glass-shell", "true");
+          tagOpaqueAncestorsTransparent(el, appEl);
+          continue;
+        }
+
+        // Centered welcome promo card (e.g. "Voice and video calling is now available")
+        const radius = parseFloat(style.borderTopLeftRadius) || 0;
+        if (
+          rect.left >= 180 &&
+          radius >= 10 &&
+          rect.width >= 240 &&
+          rect.width <= 620 &&
+          rect.height >= 160 &&
+          rect.height <= 540
+        ) {
+          el.setAttribute("data-wa-priv-glass-panel", "card");
+          tagOpaqueAncestorsTransparent(el, appEl);
+        }
+      }
+
+      // Also ensure any already-tagged welcome card has all its opaque ancestors cleared
+      const existingWelcomeCard = appEl.querySelector('[data-wa-priv-glass-panel="card"]');
+      if (existingWelcomeCard) {
+        tagOpaqueAncestorsTransparent(existingWelcomeCard, appEl);
+      }
+    }
+
+    // 5. Make opaque full-area chat canvas wrappers inside #main transparent
+    if (mainEl) {
+      const mainRect = mainEl.getBoundingClientRect();
+      if (mainRect.width >= 100 && mainRect.height >= 100) {
+        const candidates = mainEl.querySelectorAll(":scope > div, :scope > div > div");
+        for (const el of candidates) {
+          if (el.getAttribute("data-wa-priv-glass-canvas") === "true") continue;
+          if (el.closest("header, footer")) continue;
+          if (el.querySelector("header, footer")) continue;
+
+          const rect = el.getBoundingClientRect();
+          if (rect.width < mainRect.width * 0.75 || rect.height < mainRect.height * 0.45) continue;
+
+          const bg = window.getComputedStyle(el).backgroundColor;
+          if (!isTransparentColor(bg)) {
+            el.setAttribute("data-wa-priv-glass-canvas", "true");
+          }
+        }
+      }
+    }
+  }
+
+  function syncGlassThemeInDom() {
+    if (!currentSettings.glassTheme) {
+      if (
+        document.querySelector(
+          "[data-wa-priv-glass-checked], [data-wa-priv-glass-canvas], [data-wa-priv-glass-shell], [data-wa-priv-glass-panel], [data-wa-priv-glass-row], [data-wa-priv-glass-chat-card]"
+        )
+      ) {
+        clearGlassBubbleTags();
+      }
+      return;
+    }
+
+    revealFullAppGlassShell();
+
+    const mainEl = document.getElementById("main");
+    if (!mainEl) return;
+
+    const rows = mainEl.querySelectorAll(
+      '.message-in:not([data-wa-priv-glass-checked="true"]), .message-out:not([data-wa-priv-glass-checked="true"])'
+    );
+
+    for (const row of rows) {
+      row.setAttribute("data-wa-priv-glass-checked", "true");
+      const kind = row.classList.contains("message-out") ? "out" : "in";
+      const found = findBubbleSurfaceElement(row);
+      if (!found) continue;
+
+      const { el, origBg } = found;
+      el.setAttribute("data-wa-priv-glass-bubble", kind);
+
+      // Clear any immediate inner wrapper that duplicates the same opaque bubble background
+      for (const child of el.children) {
+        if (child.tagName !== "DIV") continue;
+        if (child.getAttribute("data-testid") === "quoted-message") continue;
+        const childBg = window.getComputedStyle(child).backgroundColor;
+        if (childBg === origBg) {
+          child.setAttribute("data-wa-priv-glass-bubble-inner", "true");
+        }
+      }
+    }
+  }
+
+  /* ========================================================================
      MAIN DOM SYNC LOOP & STORAGE SYNC
      ======================================================================== */
   function syncAllDom() {
@@ -1582,6 +1974,7 @@
     syncAliasesInDom();
     syncPerChatRulesInDom();
     ensureSidebarHiddenUI();
+    syncGlassThemeInDom();
   }
 
   function scheduleDomSync() {
