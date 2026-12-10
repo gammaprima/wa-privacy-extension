@@ -17,6 +17,9 @@
     hoverToUnblur: true,
     blurIntensity: 8,
     glassTheme: false,
+    autoLockEnabled: false,
+    autoLockTimeout: 15,
+    autoLockPinHash: "",
     aliases: {},
     chatRules: {},
     hiddenLabel: "Hidden Chats"
@@ -35,6 +38,14 @@
 
   const blurIntensityInput = document.getElementById("blurIntensity");
   const blurIntensityValue = document.getElementById("blurIntensityValue");
+  const autoLockEnabledInput = document.getElementById("autoLockEnabled");
+  const autoLockTimeoutInput = document.getElementById("autoLockTimeout");
+  const pinForm = document.getElementById("pinForm");
+  const pinInput = document.getElementById("pinInput");
+  const clearPinBtn = document.getElementById("clearPinBtn");
+  const pinStatusBadge = document.getElementById("pinStatusBadge");
+  const pinFeedback = document.getElementById("pinFeedback");
+  const timeoutPresetBtns = document.querySelectorAll(".btn-preset[data-timeout]");
   const aliasForm = document.getElementById("aliasForm");
   const originalNameInput = document.getElementById("originalName");
   const aliasNameInput = document.getElementById("aliasName");
@@ -44,6 +55,38 @@
 
   let currentAliases = {};
   let currentChatRules = {};
+  let hasPinConfigured = false;
+
+  async function hashPin(pin) {
+    const data = new TextEncoder().encode(`wa-priv-pin:${pin}`);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function sanitizeTimeout(val) {
+    const num = Math.round(Number(val));
+    if (!Number.isFinite(num)) return 15;
+    return Math.min(3600, Math.max(5, num));
+  }
+
+  function renderAutoLockState(enabled, timeoutSec, pinHash) {
+    hasPinConfigured = Boolean(pinHash);
+    const safeTimeout = sanitizeTimeout(timeoutSec);
+
+    autoLockEnabledInput.checked = Boolean(enabled) && hasPinConfigured;
+    autoLockTimeoutInput.value = String(safeTimeout);
+    clearPinBtn.hidden = !hasPinConfigured;
+
+    pinStatusBadge.textContent = hasPinConfigured ? "PIN Set" : "Not set";
+    pinStatusBadge.classList.toggle("muted", !hasPinConfigured);
+    pinInput.placeholder = hasPinConfigured ? "New 6-digit PIN" : "Enter 6-digit PIN";
+
+    for (const btn of timeoutPresetBtns) {
+      btn.classList.toggle("active", Number(btn.dataset.timeout) === safeTimeout);
+    }
+  }
 
   function applyPopupTheme(isGlass) {
     document.documentElement.classList.toggle("wa-priv-theme-glass", Boolean(isGlass));
@@ -190,6 +233,7 @@
     blurIntensityValue.textContent = `${intensity}px`;
 
     applyPopupTheme(items.glassTheme);
+    renderAutoLockState(items.autoLockEnabled, items.autoLockTimeout, items.autoLockPinHash);
     renderAliases(items.aliases || {});
     renderChatRules(items.chatRules || {});
   });
@@ -205,6 +249,11 @@
     }
     if (changes.glassTheme) {
       applyPopupTheme(changes.glassTheme.newValue);
+    }
+    if (changes.autoLockEnabled || changes.autoLockTimeout || changes.autoLockPinHash) {
+      chrome.storage.local.get(DEFAULT_SETTINGS, (items) => {
+        renderAutoLockState(items.autoLockEnabled, items.autoLockTimeout, items.autoLockPinHash);
+      });
     }
     if (changes.blurIntensity) {
       const intensity = Number(changes.blurIntensity.newValue) || 8;
@@ -253,6 +302,82 @@
     const value = Number(blurIntensityInput.value);
     blurIntensityValue.textContent = `${value}px`;
     chrome.storage.local.set({ blurIntensity: value });
+  });
+
+  // Bind Auto-Lock controls
+  autoLockEnabledInput.addEventListener("change", () => {
+    if (autoLockEnabledInput.checked && !hasPinConfigured) {
+      autoLockEnabledInput.checked = false;
+      pinFeedback.textContent = "Please set a 6-digit PIN first before enabling Auto-Lock.";
+      pinInput.focus();
+      return;
+    }
+    chrome.storage.local.set({ autoLockEnabled: autoLockEnabledInput.checked });
+    pinFeedback.textContent = autoLockEnabledInput.checked
+      ? "Auto-Lock enabled."
+      : "Auto-Lock disabled.";
+  });
+
+  autoLockTimeoutInput.addEventListener("change", () => {
+    const safeTimeout = sanitizeTimeout(autoLockTimeoutInput.value);
+    autoLockTimeoutInput.value = String(safeTimeout);
+    chrome.storage.local.set({ autoLockTimeout: safeTimeout });
+    for (const btn of timeoutPresetBtns) {
+      btn.classList.toggle("active", Number(btn.dataset.timeout) === safeTimeout);
+    }
+  });
+
+  for (const btn of timeoutPresetBtns) {
+    btn.addEventListener("click", () => {
+      const safeTimeout = sanitizeTimeout(btn.dataset.timeout);
+      autoLockTimeoutInput.value = String(safeTimeout);
+      chrome.storage.local.set({ autoLockTimeout: safeTimeout });
+      for (const b of timeoutPresetBtns) {
+        b.classList.toggle("active", b === btn);
+      }
+    });
+  }
+
+  pinInput.addEventListener("input", () => {
+    pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 6);
+  });
+
+  pinForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const rawPin = pinInput.value.replace(/\D/g, "");
+    if (rawPin.length !== 6) {
+      pinFeedback.textContent = "PIN must be exactly 6 digits.";
+      pinInput.focus();
+      return;
+    }
+    const pinHash = await hashPin(rawPin);
+    const safeTimeout = sanitizeTimeout(autoLockTimeoutInput.value);
+    chrome.storage.local.set(
+      {
+        autoLockPinHash: pinHash,
+        autoLockEnabled: true,
+        autoLockTimeout: safeTimeout
+      },
+      () => {
+        pinInput.value = "";
+        renderAutoLockState(true, safeTimeout, pinHash);
+        pinFeedback.textContent = `6-digit PIN saved & Auto-Lock active (${safeTimeout}s).`;
+      }
+    );
+  });
+
+  clearPinBtn.addEventListener("click", () => {
+    chrome.storage.local.set(
+      {
+        autoLockPinHash: "",
+        autoLockEnabled: false
+      },
+      () => {
+        pinInput.value = "";
+        renderAutoLockState(false, autoLockTimeoutInput.value, "");
+        pinFeedback.textContent = "PIN removed and Auto-Lock disabled.";
+      }
+    );
   });
 
   // Bind add/update alias form

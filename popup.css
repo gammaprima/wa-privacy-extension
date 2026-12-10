@@ -275,6 +275,105 @@ input[type="range"] {
   font-weight: 600;
 }
 
+.rule-pill.muted {
+  background: rgba(134, 150, 160, 0.18);
+  color: #8696a0;
+}
+
+/* Auto-Lock PIN Controls */
+.timeout-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeout-label {
+  font-size: 12px;
+  color: #aebac1;
+}
+
+.timeout-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeout-controls input[type="number"] {
+  width: 72px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #2a3942;
+  background: #111b21;
+  color: #e9edef;
+  font-size: 12px;
+  outline: none;
+}
+
+.timeout-controls input[type="number"]:focus {
+  border-color: #00a884;
+}
+
+.preset-group {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.btn-preset {
+  flex: 1;
+  padding: 5px 4px;
+  border-radius: 6px;
+  border: 1px solid #2a3942;
+  background: #111b21;
+  color: #aebac1;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-preset:hover,
+.btn-preset.active {
+  border-color: #00a884;
+  background: rgba(0, 168, 132, 0.18);
+  color: #00a884;
+}
+
+.pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pin-form input {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid #2a3942;
+  background: #111b21;
+  color: #e9edef;
+  font-size: 13px;
+  letter-spacing: 3px;
+  outline: none;
+}
+
+.pin-form input::placeholder {
+  letter-spacing: normal;
+  font-size: 12px;
+}
+
+.pin-form input:focus {
+  border-color: #00a884;
+}
+
+.pin-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.pin-actions .btn-primary {
+  flex: 1;
+}
+
 .rule-color-dot {
   width: 10px;
   height: 10px;
@@ -365,12 +464,27 @@ html.wa-priv-theme-glass .switch input:checked + .slider {
   box-shadow: 0 0 10px rgba(0, 168, 132, 0.35);
 }
 
-html.wa-priv-theme-glass .alias-form input {
+html.wa-priv-theme-glass .alias-form input,
+html.wa-priv-theme-glass .pin-form input,
+html.wa-priv-theme-glass .timeout-controls input[type="number"] {
   background: rgba(10, 20, 28, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #f1f5f9;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+html.wa-priv-theme-glass .btn-preset {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(241, 245, 249, 0.8);
+}
+
+html.wa-priv-theme-glass .btn-preset:hover,
+html.wa-priv-theme-glass .btn-preset.active {
+  background: rgba(45, 212, 191, 0.18);
+  border-color: rgba(45, 212, 191, 0.55);
+  color: #5eead4;
 }
 
 html.wa-priv-theme-glass .alias-form input::placeholder {

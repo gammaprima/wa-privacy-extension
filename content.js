@@ -20,6 +20,9 @@
     hoverToUnblur: true,
     blurIntensity: 8,
     glassTheme: false,
+    autoLockEnabled: false,
+    autoLockTimeout: 15,
+    autoLockPinHash: "",
     aliases: {},   // { "Original Name": "Alias Name" }
     chatRules: {}, // { "normalized name": { name, hidden, blur, flatColor } }
     hiddenLabel: "Hidden Chats"
@@ -45,6 +48,13 @@
   let activeSettingsPopoverEl = null;
   let hiddenFilterActive = false;
 
+  // Auto-Lock PIN state
+  let isLocked = false;
+  let lockOverlayEl = null;
+  let idleTimerId = null;
+  let lastActivityAt = Date.now();
+  let lastActivityThrottleAt = 0;
+
   const NAME_SELECTORS = [
     '#pane-side span[title]',
     '#main header span[dir="auto"]',
@@ -63,6 +73,20 @@
     if (typeof color !== "string") return "";
     const trimmed = color.trim();
     return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed : "";
+  }
+
+  function sanitizeLockTimeout(val) {
+    const num = Math.round(Number(val));
+    if (!Number.isFinite(num)) return 15;
+    return Math.min(3600, Math.max(5, num));
+  }
+
+  async function hashPin(pin) {
+    const data = new TextEncoder().encode(`wa-priv-pin:${pin}`);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
   }
 
   function rebuildAliasLookup(aliasesObj) {
@@ -957,6 +981,88 @@
     themeSection.className = "wa-priv-pop-section";
     themeSection.appendChild(createPopoverToggleRow("Transparent Glass Theme", "glassTheme"));
     pop.appendChild(themeSection);
+
+    // Auto-Lock PIN quick controls
+    const lockSection = document.createElement("div");
+    lockSection.className = "wa-priv-pop-section";
+
+    const lockToggleRow = document.createElement("label");
+    lockToggleRow.className = "wa-priv-pop-row";
+
+    const lockLabelText = document.createElement("span");
+    lockLabelText.textContent = "Auto-Lock PIN";
+
+    const lockSwitchWrap = document.createElement("span");
+    lockSwitchWrap.className = "wa-priv-pop-switch";
+
+    const lockToggleInput = document.createElement("input");
+    lockToggleInput.type = "checkbox";
+    lockToggleInput.dataset.waPrivSettingKey = "autoLockEnabled";
+    lockToggleInput.checked =
+      Boolean(currentSettings.autoLockEnabled) && Boolean(currentSettings.autoLockPinHash);
+
+    const lockSlider = document.createElement("span");
+    lockSlider.className = "wa-priv-pop-slider";
+    lockSwitchWrap.appendChild(lockToggleInput);
+    lockSwitchWrap.appendChild(lockSlider);
+
+    lockToggleRow.appendChild(lockLabelText);
+    lockToggleRow.appendChild(lockSwitchWrap);
+    lockSection.appendChild(lockToggleRow);
+
+    const lockMetaRow = document.createElement("div");
+    lockMetaRow.className = "wa-priv-pop-lock-row";
+
+    const timerLabel = document.createElement("span");
+    timerLabel.className = "wa-priv-pop-sub";
+    timerLabel.textContent = "Timer (sec):";
+
+    const timerInput = document.createElement("input");
+    timerInput.type = "number";
+    timerInput.min = "5";
+    timerInput.max = "3600";
+    timerInput.step = "1";
+    timerInput.className = "wa-priv-pop-timer-input";
+    timerInput.value = String(sanitizeLockTimeout(currentSettings.autoLockTimeout));
+    timerInput.addEventListener("change", () => {
+      const safe = sanitizeLockTimeout(timerInput.value);
+      timerInput.value = String(safe);
+      chrome.storage.local.set({ autoLockTimeout: safe });
+    });
+
+    const lockNowBtn = document.createElement("button");
+    lockNowBtn.type = "button";
+    lockNowBtn.className = "wa-priv-pop-lock-btn";
+    lockNowBtn.textContent = "Lock Now";
+    lockNowBtn.hidden = !currentSettings.autoLockPinHash;
+    lockNowBtn.addEventListener("click", () => {
+      closeSettingsPopover();
+      lockScreen();
+    });
+
+    lockMetaRow.appendChild(timerLabel);
+    lockMetaRow.appendChild(timerInput);
+    lockMetaRow.appendChild(lockNowBtn);
+    lockSection.appendChild(lockMetaRow);
+
+    const pinHint = document.createElement("div");
+    pinHint.className = "wa-priv-pop-sub";
+    pinHint.style.padding = "2px 4px 0";
+    pinHint.textContent = currentSettings.autoLockPinHash
+      ? "6-digit PIN configured (change in toolbar popup)."
+      : "Set a 6-digit PIN in the extension popup first.";
+    lockSection.appendChild(pinHint);
+
+    lockToggleInput.addEventListener("change", () => {
+      if (lockToggleInput.checked && !currentSettings.autoLockPinHash) {
+        lockToggleInput.checked = false;
+        pinHint.textContent = "Set a 6-digit PIN in the extension popup first.";
+        return;
+      }
+      chrome.storage.local.set({ autoLockEnabled: lockToggleInput.checked });
+    });
+
+    pop.appendChild(lockSection);
 
     const footer = document.createElement("div");
     footer.className = "wa-priv-pop-footer";
@@ -1967,6 +2073,402 @@
   }
 
   /* ========================================================================
+     AUTO-LOCK PIN SCREEN (6-DIGIT AUTO-UNLOCK, BLURRED GLASS OVERLAY)
+     ======================================================================== */
+  function createLockSvg(size = 26) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.9");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", "4");
+    rect.setAttribute("y", "11");
+    rect.setAttribute("width", "16");
+    rect.setAttribute("height", "10");
+    rect.setAttribute("rx", "2.5");
+
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M8 11V7a4 4 0 0 1 8 0v4");
+
+    svg.appendChild(rect);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function clearIdleTimer() {
+    if (idleTimerId !== null) {
+      window.clearTimeout(idleTimerId);
+      idleTimerId = null;
+    }
+  }
+
+  function scheduleIdleLock() {
+    clearIdleTimer();
+    if (!currentSettings.autoLockEnabled || !currentSettings.autoLockPinHash || isLocked) {
+      return;
+    }
+
+    const timeoutMs = sanitizeLockTimeout(currentSettings.autoLockTimeout) * 1000;
+    const elapsed = Date.now() - lastActivityAt;
+    const remaining = Math.max(0, timeoutMs - elapsed);
+
+    if (remaining === 0) {
+      lockScreen();
+      return;
+    }
+
+    idleTimerId = window.setTimeout(() => {
+      idleTimerId = null;
+      if (!currentSettings.autoLockEnabled || !currentSettings.autoLockPinHash || isLocked) {
+        return;
+      }
+      const nowElapsed = Date.now() - lastActivityAt;
+      if (nowElapsed >= timeoutMs - 50) {
+        lockScreen();
+      } else {
+        scheduleIdleLock();
+      }
+    }, remaining);
+  }
+
+  function recordUserActivity() {
+    if (isLocked) return;
+    const now = Date.now();
+    lastActivityAt = now;
+    if (now - lastActivityThrottleAt < 500) return;
+    lastActivityThrottleAt = now;
+    scheduleIdleLock();
+  }
+
+  function unlockScreen() {
+    if (!isLocked && !lockOverlayEl) return;
+    isLocked = false;
+    document.documentElement.classList.remove("wa-priv-locked");
+    if (lockOverlayEl) {
+      lockOverlayEl.remove();
+      lockOverlayEl = null;
+    }
+    lastActivityAt = Date.now();
+    lastActivityThrottleAt = lastActivityAt;
+    scheduleIdleLock();
+  }
+
+  function lockScreen() {
+    if (isLocked || !currentSettings.autoLockPinHash) return;
+
+    clearIdleTimer();
+    closeContextMenu();
+    closeSettingsPopover();
+
+    isLocked = true;
+    document.documentElement.classList.add("wa-priv-locked");
+
+    const overlay = document.createElement("div");
+    overlay.id = "wa-priv-lock-overlay";
+
+    const card = document.createElement("div");
+    card.id = "wa-priv-lock-card";
+
+    const iconWrap = document.createElement("div");
+    iconWrap.className = "wa-priv-lock-icon";
+    iconWrap.appendChild(createLockSvg());
+
+    const title = document.createElement("div");
+    title.className = "wa-priv-lock-title";
+    title.textContent = "WhatsApp Web Locked";
+
+    const subtitle = document.createElement("div");
+    subtitle.className = "wa-priv-lock-subtitle";
+    subtitle.textContent = "Enter your 6-digit PIN to unlock";
+
+    const pinWrap = document.createElement("div");
+    pinWrap.className = "wa-priv-pin-wrap";
+
+    const hiddenInput = document.createElement("input");
+    hiddenInput.id = "wa-priv-pin-hidden-input";
+    hiddenInput.type = "password";
+    hiddenInput.inputMode = "numeric";
+    hiddenInput.maxLength = 6;
+    hiddenInput.autocomplete = "off";
+    hiddenInput.spellcheck = false;
+    hiddenInput.setAttribute("aria-label", "6-digit unlock PIN");
+
+    const boxesRow = document.createElement("div");
+    boxesRow.className = "wa-priv-pin-boxes";
+
+    const digitBoxes = [];
+    for (let i = 0; i < 6; i += 1) {
+      const box = document.createElement("div");
+      box.className = "wa-priv-pin-box";
+      const dot = document.createElement("span");
+      dot.className = "wa-priv-pin-dot";
+      box.appendChild(dot);
+      boxesRow.appendChild(box);
+      digitBoxes.push(box);
+    }
+
+    const errorEl = document.createElement("div");
+    errorEl.className = "wa-priv-pin-error";
+    errorEl.textContent = "";
+
+    let isVerifying = false;
+
+    function syncPinBoxes(value) {
+      const len = value.length;
+      for (let i = 0; i < 6; i += 1) {
+        digitBoxes[i].classList.toggle("filled", i < len);
+        digitBoxes[i].classList.toggle("active", i === Math.min(len, 5) && len < 6);
+      }
+    }
+
+    function focusPinInput() {
+      if (isLocked && hiddenInput.isConnected) {
+        hiddenInput.focus({ preventScroll: true });
+      }
+    }
+
+    async function handlePinValue(rawValue) {
+      if (isVerifying) return;
+      const digits = rawValue.replace(/\D/g, "").slice(0, 6);
+      if (hiddenInput.value !== digits) {
+        hiddenInput.value = digits;
+      }
+      boxesRow.classList.remove("error", "success");
+      errorEl.textContent = "";
+      syncPinBoxes(digits);
+
+      if (digits.length === 6) {
+        isVerifying = true;
+        const digest = await hashPin(digits);
+        if (!isLocked) return;
+
+        if (digest === currentSettings.autoLockPinHash) {
+          boxesRow.classList.add("success");
+          window.setTimeout(() => {
+            unlockScreen();
+          }, 130);
+        } else {
+          boxesRow.classList.add("error");
+          errorEl.textContent = "Incorrect PIN. Try again.";
+          window.setTimeout(() => {
+            if (!isLocked) return;
+            hiddenInput.value = "";
+            syncPinBoxes("");
+            boxesRow.classList.remove("error");
+            isVerifying = false;
+            focusPinInput();
+          }, 420);
+        }
+      }
+    }
+
+    hiddenInput.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+    });
+
+    hiddenInput.addEventListener("input", () => {
+      handlePinValue(hiddenInput.value);
+    });
+
+    hiddenInput.addEventListener("paste", (event) => {
+      event.preventDefault();
+      const pasted = (event.clipboardData || window.clipboardData).getData("text") || "";
+      handlePinValue(pasted);
+    });
+
+    overlay.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      focusPinInput();
+    });
+
+    overlay.addEventListener("click", (event) => {
+      event.stopPropagation();
+      focusPinInput();
+    });
+
+    pinWrap.appendChild(hiddenInput);
+    pinWrap.appendChild(boxesRow);
+
+    card.appendChild(iconWrap);
+    card.appendChild(title);
+    card.appendChild(subtitle);
+    card.appendChild(pinWrap);
+    card.appendChild(errorEl);
+    overlay.appendChild(card);
+
+    document.body.appendChild(overlay);
+    lockOverlayEl = overlay;
+
+    syncPinBoxes("");
+    window.requestAnimationFrame(() => {
+      focusPinInput();
+    });
+  }
+
+  function applyAutoLockSettings() {
+    if (!currentSettings.autoLockEnabled || !currentSettings.autoLockPinHash) {
+      clearIdleTimer();
+      if (isLocked) {
+        unlockScreen();
+      }
+      return;
+    }
+    if (!isLocked) {
+      lastActivityAt = Date.now();
+      scheduleIdleLock();
+    }
+  }
+
+  // Activity tracking for Auto-Lock idle timer
+  const ACTIVITY_EVENTS = ["mousemove", "mousedown", "keydown", "wheel", "touchstart", "pointerdown"];
+  for (const evtName of ACTIVITY_EVENTS) {
+    window.addEventListener(evtName, recordUserActivity, { passive: true, capture: true });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && currentSettings.autoLockEnabled && currentSettings.autoLockPinHash && !isLocked) {
+      const timeoutMs = sanitizeLockTimeout(currentSettings.autoLockTimeout) * 1000;
+      if (Date.now() - lastActivityAt >= timeoutMs) {
+        lockScreen();
+      } else {
+        scheduleIdleLock();
+      }
+    }
+  });
+
+  // Block keyboard events from leaking to WhatsApp Web while locked
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!isLocked) return;
+      const pinEl = document.getElementById("wa-priv-pin-hidden-input");
+      if (pinEl && event.target === pinEl) {
+        return;
+      }
+      if (pinEl && document.activeElement !== pinEl) {
+        pinEl.focus({ preventScroll: true });
+      }
+      event.stopPropagation();
+      if (/^[0-9]$/.test(event.key) && pinEl) {
+        event.preventDefault();
+        pinEl.value = (pinEl.value + event.key).slice(0, 6);
+        pinEl.dispatchEvent(new Event("input", { bubbles: true }));
+      } else if (event.key === "Backspace" && pinEl) {
+        event.preventDefault();
+        pinEl.value = pinEl.value.slice(0, -1);
+        pinEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    },
+    true
+  );
+
+  function findLeftNavRail() {
+    const appEl = document.getElementById("app");
+    if (!appEl) return null;
+
+    const vh = window.innerHeight || 800;
+    const headers = appEl.querySelectorAll("header");
+    for (const hdr of headers) {
+      const rect = hdr.getBoundingClientRect();
+      if (rect.left <= 24 && rect.width >= 44 && rect.width <= 96 && rect.height >= vh * 0.6) {
+        return hdr;
+      }
+    }
+
+    const candidates = appEl.querySelectorAll(
+      ":scope > div, :scope > div > div, :scope > div > div > div"
+    );
+    for (const el of candidates) {
+      if (el.id === "side" || el.id === "main") continue;
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.left <= 24 &&
+        rect.width >= 44 &&
+        rect.width <= 96 &&
+        rect.height >= vh * 0.6 &&
+        el.querySelectorAll("button").length >= 3
+      ) {
+        return el;
+      }
+    }
+
+    return null;
+  }
+
+  function updateRailLockButtonState() {
+    const btn = document.getElementById("wa-priv-rail-lock-btn");
+    if (!btn) return;
+    const hasPin = Boolean(currentSettings.autoLockPinHash);
+    btn.classList.toggle("no-pin", !hasPin);
+    btn.title = hasPin
+      ? "Lock WhatsApp Web now"
+      : "Set a 6-digit PIN in WA Privacy Shield popup first";
+    btn.setAttribute("aria-label", btn.title);
+  }
+
+  function ensureRailLockButton() {
+    const rail = findLeftNavRail();
+    if (!rail) return;
+
+    let wrap = document.getElementById("wa-priv-rail-lock-wrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "wa-priv-rail-lock-wrap";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "wa-priv-rail-lock-btn";
+      btn.appendChild(createLockSvg(20));
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (currentSettings.autoLockPinHash) {
+          lockScreen();
+        } else {
+          const gearBtn = document.getElementById("wa-priv-global-settings-btn");
+          if (gearBtn && !activeSettingsPopoverEl) {
+            openSettingsPopover(gearBtn);
+          }
+        }
+      });
+
+      wrap.appendChild(btn);
+    }
+
+    if (!wrap.isConnected) {
+      // Find the bottom icon stack in the left rail (where settings/media & profile avatar live)
+      const directDivs = Array.from(rail.children).filter(
+        (child) => child.tagName === "DIV" && child.id !== "wa-priv-rail-lock-wrap"
+      );
+      let targetContainer = null;
+      if (directDivs.length >= 2) {
+        targetContainer = directDivs[directDivs.length - 1];
+      } else if (directDivs.length === 1) {
+        const innerDivs = Array.from(directDivs[0].children).filter(
+          (child) => child.tagName === "DIV"
+        );
+        if (innerDivs.length >= 2) {
+          targetContainer = innerDivs[innerDivs.length - 1];
+        }
+      }
+
+      if (targetContainer) {
+        targetContainer.insertBefore(wrap, targetContainer.firstChild);
+      } else {
+        rail.appendChild(wrap);
+      }
+    }
+
+    updateRailLockButtonState();
+  }
+
+  /* ========================================================================
      MAIN DOM SYNC LOOP & STORAGE SYNC
      ======================================================================== */
   function syncAllDom() {
@@ -1974,6 +2476,7 @@
     syncAliasesInDom();
     syncPerChatRulesInDom();
     ensureSidebarHiddenUI();
+    ensureRailLockButton();
     syncGlassThemeInDom();
   }
 
@@ -1987,6 +2490,8 @@
     currentSettings = { ...DEFAULT_SETTINGS, ...newSettings };
     rebuildAliasLookup(currentSettings.aliases);
     applyBlurClasses(currentSettings);
+    applyAutoLockSettings();
+    updateRailLockButtonState();
     syncSettingsPopoverInputs();
     scheduleDomSync();
     if (hiddenFilterActive) {
